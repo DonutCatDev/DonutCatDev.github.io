@@ -644,6 +644,21 @@ try {
     assert.equal(heads.get(alice).inventory.items.find(item=>item.key==='toy:toy-0001').notes,'ALICE PRIVATE ONLY');assert.equal(await rawInventory(),guestBefore);
     passed('conflict retains the account draft and explicit maximum-merge preview does not auto-overwrite the remote version');
 
+    // A genuine document reload models browser tab discard, with the browser's
+    // discard flag injected only in this isolated test document.
+    await evaluate("(() => {const view=document.getElementById('inventory-view');view.value='list';view.dispatchEvent(new Event('change',{bubbles:true}));const filter=document.getElementById('inventory-status');filter.value='owned';filter.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('form[data-form=quantities]').scrollIntoView({block:'center',behavior:'instant'});})()");
+    await until(()=>evaluate("history.state?.collectionResume?.y>0"),'account resume scroll saved');
+    const resumeBefore=await evaluate('history.state.collectionResume'),reloadOrigin=await evaluate('performance.timeOrigin');
+    assert.deepEqual(Object.keys(resumeBefore).sort(),['tag','unsynced','y']);assert.equal(resumeBefore.unsynced,false);assert.doesNotMatch(JSON.stringify(resumeBefore),new RegExp(alice));
+    const discardFixture=await call('Page.addScriptToEvaluateOnNewDocument',{source:"Object.defineProperty(document,'wasDiscarded',{value:true,configurable:true});"});
+    await call('Page.reload');await until(()=>evaluate(`performance.timeOrigin!==${reloadOrigin}`),'discarded document replaced');await readyAccount();
+    await until(()=>evaluate("document.querySelector('[data-collection-recovery]')?.dataset.discarded==='true' && document.querySelector('.collection-account-panel').textContent.includes('Reopened your saved account')"),'discard detected and account resumed');
+    await until(()=>evaluate(`Math.abs(scrollY-${resumeBefore.y})<20`),'saved scroll restored after catalog load');
+    assert.equal(await evaluate("document.getElementById('inventory-view').value"),'list');assert.equal(await evaluate("document.getElementById('inventory-status').value"),'owned');
+    assert.equal(await evaluate("document.querySelector('form[data-form=quantities] input[name=owned]').value"),'6');assert.equal(await rawInventory(),guestBefore);
+    await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:discardFixture.identifier});
+    passed('browser reload/discard restores the matching verified account, saved inventory, filters and scroll without caching private drafts');
+
     await evaluate("(() => {const f=document.querySelector('[data-account-form=share]');f.elements['share-field'].value='offered';f.elements['share-title'].value='Trade <img src=x onerror=alert(1)>';f.requestSubmit()})()");
     await until(()=>evaluate("document.querySelector('dialog[open] #account-dialog-title')?.textContent==='Preview unlisted publication'"),'server publication preview');
     assert.equal(publications.size,0);assert.match(await evaluate("document.querySelector('dialog[open]').textContent"),/Trade <img src=x/);
@@ -697,6 +712,10 @@ try {
     await until(()=>evaluate("Boolean(document.querySelector('[aria-label=\"Local storage and migration\"]')) && Boolean(document.querySelector('[data-action=open-account]'))"),'stale account mutation rejected');
     assert.equal(JSON.stringify(heads.get(alice)),savedAlice);assert.equal(await rawInventory(),guestBefore);
     assert.ok(sessionCalls>2);
+    await accountButton('open-account');await readyAccount();await until(()=>evaluate("Boolean(history.state?.collectionResume)"),'resume marker before changed account reload');
+    signedIn=bob;const changedReloadOrigin=await evaluate('performance.timeOrigin');await call('Page.reload');await until(()=>evaluate(`performance.timeOrigin!==${changedReloadOrigin}`),'reload after account changed');
+    await until(()=>evaluate("Boolean(document.querySelector('[aria-label=\"Local storage and migration\"]'))&&Boolean(document.querySelector('[data-action=open-account]'))&&!history.state?.collectionResume"),'different account does not auto resume');
+    assert.equal(await evaluate("[...document.querySelectorAll('textarea')].some(t=>t.value==='ALICE PRIVATE ONLY')"),false);
     await accountButton('sign-out');await until(()=>evaluate("document.querySelector('.collection-account-panel').textContent.includes('Sign in with Discord')"),'signed out');
     passed('account switching and stale-session mutation assertions clear the prior private workspace without altering guest data');
     await call('Fetch.disable');intercept=null;
