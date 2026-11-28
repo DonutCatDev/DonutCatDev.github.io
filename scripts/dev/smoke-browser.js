@@ -380,6 +380,8 @@ try {
     assert.match(await evaluate("document.querySelector('#inventory-result-count').textContent"), /^1 matching items/);
     await call('Page.reload'); await readyCollection();
     assert.equal(await evaluate("document.querySelector('form[data-form=quantities] input[name=owned]').value"), '2');
+    assert.equal(await evaluate("document.getElementById('inventory-status').value"),'offered','Collection history restores the filter on actual reload');
+    assert.equal(await evaluate("document.getElementById('inventory-search').value"),'toy-0001');
     passed('independent toy ownership, wants, trade offers and multiple binder memberships persist on refresh');
 
     await navigate('/baku/collection/?kind=card&item=wiki-279791'); await readyCollection();
@@ -551,7 +553,7 @@ try {
     passed('canonical static share route is noindex and safely disabled before service configuration');
 
     const alice = '11111111-1111-4111-8111-111111111111', bob = '22222222-2222-4222-8222-222222222222', shareId = '33333333-3333-4333-8333-333333333333';
-    let signedIn = alice, loseReceipt = true, losePublicationReceipt = true, writes = [], publicationWrites = [], publications = new Map(), sessionCalls = 0;
+    let signedIn = alice, loseReceipt = true, losePublicationReceipt = true, writes = [], publicationWrites = [], publications = new Map(), sessionCalls = 0, holdNextSession = false, releaseSession = null;
     const heads = new Map([[alice,{revision:0,inventory:null}], [bob,{revision:1,inventory:{schemaVersion:2,revision:0,items:[{kind:'toy',id:'toy-b-private',key:'toy:toy-b-private',snapshot:{name:'BOB ONLY FIXTURE'},owned:1,wanted:0,offered:0,notes:'BOB PRIVATE NOTE'}],binders:[]}}]]);
     const receipts = new Map(), scopeEntries = (doc, scope) => {
         const byKey = new Map(doc.items.map(item => [item.key,item]));
@@ -562,7 +564,11 @@ try {
         const path = new URL(request.url).pathname;
         const respond = (value, responseCode=200) => call('Fetch.fulfillRequest', { requestId, responseCode, responseHeaders:[{name:'Content-Type',value:'application/json'},{name:'Cache-Control',value:'no-store'}], body:Buffer.from(JSON.stringify(value)).toString('base64') });
         if(path.endsWith('/data/service-config.json'))return respond({schemaVersion:1,apiOrigin:origin});
-        if(path==='/v1/session'){sessionCalls++;return respond(signedIn?{signedIn:true,accountId:signedIn}:{signedIn:false});}
+        if(path==='/v1/session'){
+            sessionCalls++;const result=signedIn?{signedIn:true,accountId:signedIn}:{signedIn:false};
+            if(holdNextSession){holdNextSession=false;await new Promise(resolve=>{releaseSession=resolve;});releaseSession=null;try{return await respond(result);}catch{return;}}
+            return respond(result);
+        }
         if(path.startsWith('/v1/shared/')){const p=publications.get(path.split('/').at(-1));return respond(p&&!p.revoked?p.view:null);}
         if(!signedIn)return respond({error:'AUTH_REQUIRED'},401);
         const asserted=Object.entries(request.headers).find(([key])=>key.toLowerCase()==='x-bakugan-account')?.[1];
@@ -602,6 +608,14 @@ try {
     assert.equal(writes.length,0); assert.equal(heads.get(alice).revision,0);
     await accountButton('open-account'); await readyAccount();
     assert.equal(await evaluate("document.querySelector('form[data-form=quantities] input[name=owned]').value"),'0');
+    await pause(1200);
+    await evaluate("(() => {const input=document.querySelector('form[data-form=quantities] input[name=owned]');input.value='4';input.dispatchEvent(new Event('input',{bubbles:true}));input.scrollIntoView({block:'center',behavior:'instant'});input.focus({preventScroll:true});window.collectionFocusFixture={input,editor:document.querySelector('.collection-workspace'),y:scrollY,origin:performance.timeOrigin}})()");
+    holdNextSession=true;await evaluate("window.dispatchEvent(new Event('focus'))");await until(()=>Boolean(releaseSession),'delayed focus session check');
+    const focusUnchanged="(() => {const x=window.collectionFocusFixture;return x.editor===document.querySelector('.collection-workspace')&&!x.editor.hidden&&x.input===document.querySelector('form[data-form=quantities] input[name=owned]')&&x.input.value==='4'&&document.activeElement===x.input&&Math.abs(scrollY-x.y)<2&&performance.timeOrigin===x.origin})()";
+    assert.equal(await evaluate(focusUnchanged),true,'Focus revalidation must not collapse or replace an active editor');
+    releaseSession();await until(()=>releaseSession===null,'focus session reply');await pause(150);assert.equal(await evaluate(focusUnchanged),true,'Same-account reply preserves the editor, draft, focus and scroll position');
+    await accountButton('discard-forms');await readyAccount();assert.equal(await evaluate("document.querySelector('form[data-form=quantities] input[name=owned]').value"),'0');
+    passed('slow same-account focus revalidation does not refresh, hide, scroll or lose unsaved collection input');
     await accountButton('copy-guest'); assert.match(await evaluate("document.querySelector('dialog[open]').textContent"),/Guest: .* Account draft:/);
     assert.equal(writes.length,0); await accountButton('confirm-account-dialog'); await readyAccount();
     assert.match(await accountText(),/Unsynced account draft/); assert.equal(await evaluate("document.querySelector('form[data-form=quantities] input[name=owned]').value"),'2');
@@ -616,8 +630,10 @@ try {
     assert.deepEqual(writes[0],writes[1]); assert.equal(await rawInventory(),guestBefore);
     passed('sign-in never uploads guest data; explicit adoption and exact sync retry preserve the independent guest inventory');
 
-    await evaluate("(() => {const f=document.querySelector('form[data-form=quantities]');f.elements.owned.value='3';f.requestSubmit()})()");
+    const accountDocumentOrigin=await evaluate('performance.timeOrigin');
+    await evaluate("(() => {const f=document.querySelector('form[data-form=quantities]');f.elements.owned.value='3';f.querySelector('button[type=submit]').click()})()");
     await until(()=>evaluate("document.querySelector('.account-sync-state')?.textContent.includes('Unsynced')"),'account edit draft');
+    assert.equal(await evaluate('performance.timeOrigin'),accountDocumentOrigin,'Native Save button must not navigate the document');
     const incoming=structuredClone(heads.get(alice));incoming.revision++;incoming.inventory.items.find(item=>item.key==='toy:toy-0001').owned=6;incoming.inventory.items.find(item=>item.key==='toy:toy-0001').notes='ALICE PRIVATE ONLY';heads.set(alice,incoming);
     await accountButton('sync');await until(()=>evaluate("Boolean(document.querySelector('[data-action=resolve-conflict]'))"),'conflict loaded');
     await accountButton('resolve-conflict');assert.match(await evaluate("document.querySelector('dialog[open]').textContent"),/Remote revision 2/);
@@ -667,8 +683,11 @@ try {
 
     await navigate('/baku/collection/?kind=toy&item=toy-0001');await readyCollection();await until(()=>evaluate("Boolean(document.querySelector('[data-action=open-account]'))"),'account controls');await accountButton('open-account');await readyAccount();
     assert.equal(await evaluate("document.querySelector('form[data-form=quantities] textarea').value"),'ALICE PRIVATE ONLY');
+    await pause(1200);holdNextSession=true;await evaluate("window.dispatchEvent(new Event('focus'))");await until(()=>Boolean(releaseSession),'old account session request in flight');
+    const releaseOldSession=releaseSession;
     signedIn=bob;await evaluate("(() => {const c=new BroadcastChannel('bakugan-suite.account.v1');c.postMessage('session-changed');c.close()})()");
     await until(()=>evaluate("Boolean(document.querySelector('[aria-label=\"Local storage and migration\"]')) && Boolean(document.querySelector('[data-action=open-account]'))"),'account change resets guest workspace');
+    releaseOldSession();await pause(150);
     assert.equal(await rawInventory(),guestBefore); assert.equal(await evaluate("[...document.querySelectorAll('textarea')].some(t=>t.value==='ALICE PRIVATE ONLY')"),false);
     await accountButton('open-account');await readyAccount();
     assert.equal(await evaluate("document.querySelector('form[data-form=quantities] input[name=owned]').value"),'0');
