@@ -2,6 +2,8 @@
 
 The production frontend is deliberately still configured with `apiOrigin:null`. The static tools and help page are already live. On November 29, an anonymous staging readiness probe passed, but a comparison of the served staging service client found it did not contain the current deletion or rate-limit handling. Redeploy the current staging Worker and Pages artifact before recording acceptance. The Worker now reports a release fingerprint in health; the current service probe requires that fingerprint. The main-site `npm run staging:verify` also compares the public account-client scripts against the pinned release checksums. Both new verifiers confirmed the live staging deployments are older than the current local releases. A successful probe of an older deployment is not evidence of current release acceptance.
 
+**Deployment update:** Later November 29, the owner authorized staging deployment. Worker commit `5eba3c6` and site commit `e7b99b7` were deployed to the existing staging resources, migration 0003 applied, and both verifiers passed against the live custom staging hostnames. The new release is ready for the browser acceptance checks below; production configuration was independently confirmed still disabled.
+
 ## Preparation
 
 1. Push the committed service and main site changes (and any outstanding dependency commits first), then deploy the staging Worker with the verified existing `wrangler.staging.toml`. Apply any still-pending staging migrations (0003 was introduced by the privacy milestone; no migration is introduced by the production-pilot release). Build/deploy `_site-staging` to `bakugan-suite-staging`, not the production site.
