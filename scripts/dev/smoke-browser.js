@@ -553,7 +553,7 @@ try {
     passed('canonical static share route is noindex and safely disabled before service configuration');
 
     const alice = '11111111-1111-4111-8111-111111111111', bob = '22222222-2222-4222-8222-222222222222', shareId = '33333333-3333-4333-8333-333333333333';
-    let signedIn = alice, loseReceipt = true, losePublicationReceipt = true, writes = [], publicationWrites = [], publications = new Map(), sessionCalls = 0, holdNextSession = false, releaseSession = null;
+    let signedIn = alice, loseReceipt = true, losePublicationReceipt = true, writes = [], publicationWrites = [], publications = new Map(), sessionCalls = 0, holdNextSession = false, releaseSession = null, sessionUnavailable = false;
     const heads = new Map([[alice,{revision:0,inventory:null}], [bob,{revision:1,inventory:{schemaVersion:2,revision:0,items:[{kind:'toy',id:'toy-b-private',key:'toy:toy-b-private',snapshot:{name:'BOB ONLY FIXTURE'},owned:1,wanted:0,offered:0,notes:'BOB PRIVATE NOTE'}],binders:[]}}]]);
     const receipts = new Map(), scopeEntries = (doc, scope) => {
         const byKey = new Map(doc.items.map(item => [item.key,item]));
@@ -565,6 +565,7 @@ try {
         const respond = (value, responseCode=200) => call('Fetch.fulfillRequest', { requestId, responseCode, responseHeaders:[{name:'Content-Type',value:'application/json'},{name:'Cache-Control',value:'no-store'}], body:Buffer.from(JSON.stringify(value)).toString('base64') });
         if(path.endsWith('/data/service-config.json'))return respond({schemaVersion:1,apiOrigin:origin});
         if(path==='/v1/session'){
+            if(sessionUnavailable){sessionCalls++;return respond({error:'UNAVAILABLE'},503);}
             sessionCalls++;const result=signedIn?{signedIn:true,accountId:signedIn}:{signedIn:false};
             if(holdNextSession){holdNextSession=false;await new Promise(resolve=>{releaseSession=resolve;});releaseSession=null;try{return await respond(result);}catch{return;}}
             return respond(result);
@@ -627,14 +628,24 @@ try {
     passed('idle-style top reset is recovered within the existing document, and intentional scrolling is not overridden');
     const backgroundTab=await call('Target.createTarget',{url:'about:blank'});
     try {
+        await evaluate("window.collectionVisibilityFixture={editor:document.querySelector('.collection-workspace'),panel:document.querySelector('.account-sync-state')}");
         await call('Target.activateTarget',{targetId:backgroundTab.targetId});
         await until(()=>evaluate('document.hidden'),'actual background tab visibility',4000);
+        assert.equal(await evaluate("!window.collectionVisibilityFixture.editor.hidden&&!window.collectionVisibilityFixture.editor.inert"),true,'Routine backgrounding must not hide the editor');
+        holdNextSession=true;
         await call('Page.bringToFront');
-        await until(()=>evaluate("!document.hidden&&!document.querySelector('.collection-workspace').hidden"),'actual foreground account revalidation',8000);
+        await until(()=>Boolean(releaseSession),'delayed foreground session verification');
+        assert.equal(await evaluate("!document.hidden&&!window.collectionVisibilityFixture.editor.hidden&&!window.collectionVisibilityFixture.editor.inert&&window.collectionVisibilityFixture.panel===document.querySelector('.account-sync-state')"),true,'No blank screen or account panel replacement while checking the same session');
+        releaseSession();await until(()=>releaseSession===null,'foreground session reply');await pause(150);
+        assert.equal(await evaluate("!window.collectionVisibilityFixture.editor.hidden&&window.collectionVisibilityFixture.panel===document.querySelector('.account-sync-state')"),true,'Same-account response leaves DOM intact');
         await until(()=>evaluate(`Math.abs(scrollY-${priorViewport})<80`),'actual tab return retained viewport');
         assert.equal(await evaluate("window.collectionFocusFixture.input===document.querySelector('form[data-form=quantities] input[name=owned]')&&window.collectionFocusFixture.input.value==='4'&&performance.timeOrigin===window.collectionFocusFixture.origin"),true);
-        passed('actual browser background/foreground transition retains the account document and viewport');
+        passed('actual browser background/foreground transition retains the account document and viewport without hiding or rebuilding during a delayed session check');
     } finally {await call('Target.closeTarget',{targetId:backgroundTab.targetId});await call('Page.bringToFront');}
+    await pause(1200);sessionUnavailable=true;await evaluate("window.dispatchEvent(new Event('focus'))");
+    await until(()=>evaluate("document.querySelector('.collection-workspace').hidden&&document.querySelector('.collection-workspace').inert&&Boolean(document.querySelector('[data-action=check-session]:not([disabled])'))"),'failed session check hides private workspace');
+    sessionUnavailable=false;await accountButton('check-session');await readyAccount();assert.equal(await evaluate("document.querySelector('form[data-form=quantities] input[name=owned]').value"),'4');
+    passed('failed session verification hides private content, and a successful retry recovers the unchanged form');
     await accountButton('discard-forms');await readyAccount();assert.equal(await evaluate("document.querySelector('form[data-form=quantities] input[name=owned]').value"),'0');
     passed('slow same-account focus revalidation does not refresh, hide, scroll or lose unsaved collection input');
     await accountButton('copy-guest'); assert.match(await evaluate("document.querySelector('dialog[open]').textContent"),/Guest: .* Account draft:/);
@@ -721,7 +732,10 @@ try {
     assert.equal(await evaluate("document.querySelector('form[data-form=quantities] textarea').value"),'ALICE PRIVATE ONLY');
     await pause(1200);holdNextSession=true;await evaluate("window.dispatchEvent(new Event('focus'))");await until(()=>Boolean(releaseSession),'old account session request in flight');
     const releaseOldSession=releaseSession;
-    signedIn=bob;await evaluate("(() => {const c=new BroadcastChannel('bakugan-suite.account.v1');c.postMessage('session-changed');c.close()})()");
+    signedIn=bob;holdNextSession=true;await evaluate("(() => {const c=new BroadcastChannel('bakugan-suite.account.v1');c.postMessage('session-changed');c.close()})()");
+    await until(()=>Boolean(releaseSession)&&releaseSession!==releaseOldSession,'new identity verification in flight');
+    assert.equal(await evaluate("document.querySelector('.collection-workspace').hidden&&document.querySelector('.collection-workspace').inert"),true,'An explicit identity change still suspends private content immediately');
+    releaseSession();
     await until(()=>evaluate("Boolean(document.querySelector('[aria-label=\"Local storage and migration\"]')) && Boolean(document.querySelector('[data-action=open-account]'))"),'account change resets guest workspace');
     releaseOldSession();await pause(150);
     assert.equal(await rawInventory(),guestBefore); assert.equal(await evaluate("[...document.querySelectorAll('textarea')].some(t=>t.value==='ALICE PRIVATE ONLY')"),false);
