@@ -614,6 +614,27 @@ try {
     const focusUnchanged="(() => {const x=window.collectionFocusFixture;return x.editor===document.querySelector('.collection-workspace')&&!x.editor.hidden&&x.input===document.querySelector('form[data-form=quantities] input[name=owned]')&&x.input.value==='4'&&document.activeElement===x.input&&Math.abs(scrollY-x.y)<2&&performance.timeOrigin===x.origin})()";
     assert.equal(await evaluate(focusUnchanged),true,'Focus revalidation must not collapse or replace an active editor');
     releaseSession();await until(()=>releaseSession===null,'focus session reply');await pause(150);assert.equal(await evaluate(focusUnchanged),true,'Same-account reply preserves the editor, draft, focus and scroll position');
+    const priorViewport=await evaluate('Math.round(scrollY)');assert.ok(priorViewport>128);
+    // A top reset on return to the same document, without a reload or UI remount.
+    await evaluate("window.dispatchEvent(new Event('blur'));window.scrollTo({top:0,behavior:'instant'});window.dispatchEvent(new Event('focus'))");
+    await until(()=>evaluate("document.querySelector('[data-collection-recovery]').dataset.scrollRecovered==='true'"),'focus top reset recovered');
+    await pause(100);
+    assert.ok(Math.abs(await evaluate('scrollY')-priorViewport)<40,`previous viewport restored: expected ${priorViewport}, actual ${await evaluate('scrollY')}`);
+    assert.equal(await evaluate("window.collectionFocusFixture.input===document.querySelector('form[data-form=quantities] input[name=owned]')&&window.collectionFocusFixture.input.value==='4'&&performance.timeOrigin===window.collectionFocusFixture.origin"),true);
+    await evaluate("window.dispatchEvent(new Event('blur'));window.scrollTo({top:0,behavior:'instant'});window.dispatchEvent(new WheelEvent('wheel',{deltaY:-100}));window.dispatchEvent(new Event('focus'))");
+    await pause(500);assert.equal(await evaluate('scrollY'),0,'intentional scroll cancels viewport recovery');
+    await evaluate(`window.scrollTo({top:${priorViewport},behavior:'instant'})`);
+    passed('idle-style top reset is recovered within the existing document, and intentional scrolling is not overridden');
+    const backgroundTab=await call('Target.createTarget',{url:'about:blank'});
+    try {
+        await call('Target.activateTarget',{targetId:backgroundTab.targetId});
+        await until(()=>evaluate('document.hidden'),'actual background tab visibility',4000);
+        await call('Page.bringToFront');
+        await until(()=>evaluate("!document.hidden&&!document.querySelector('.collection-workspace').hidden"),'actual foreground account revalidation',8000);
+        await until(()=>evaluate(`Math.abs(scrollY-${priorViewport})<80`),'actual tab return retained viewport');
+        assert.equal(await evaluate("window.collectionFocusFixture.input===document.querySelector('form[data-form=quantities] input[name=owned]')&&window.collectionFocusFixture.input.value==='4'&&performance.timeOrigin===window.collectionFocusFixture.origin"),true);
+        passed('actual browser background/foreground transition retains the account document and viewport');
+    } finally {await call('Target.closeTarget',{targetId:backgroundTab.targetId});await call('Page.bringToFront');}
     await accountButton('discard-forms');await readyAccount();assert.equal(await evaluate("document.querySelector('form[data-form=quantities] input[name=owned]').value"),'0');
     passed('slow same-account focus revalidation does not refresh, hide, scroll or lose unsaved collection input');
     await accountButton('copy-guest'); assert.match(await evaluate("document.querySelector('dialog[open]').textContent"),/Guest: .* Account draft:/);
