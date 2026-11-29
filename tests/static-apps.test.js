@@ -42,6 +42,9 @@ test('the pinned toy archive matches its release and catalog contract', async ()
     const paired=toyRecords(data).find(row=>row.id==='toy-1699');
     assert.equal(paired.key,'toy:toy-1699');assert.match(paired.snapshot.name,/Preyas II.*460 \/ 360 G/);
     const limulus=data.variants.find(v=>v.id==='toy-1656');assert.deepEqual(limulus.releaseIds,['release-0748']);
+    const sega=data.releases.find(r=>r.id==='release-0758');assert.deepEqual(sega.members.map(m=>m.variantId),['toy-0445','toy-0780','toy-1635']);
+    assert.equal(sega.packageEvidence.sourceRevision,868694);
+    assert.deepEqual(data.releases.find(r=>r.id==='release-0351').packageEvidence.memberIds,['toy-0576']);
 });
 
 test('the collection manager has a pinned public release and canonical route', async () => {
