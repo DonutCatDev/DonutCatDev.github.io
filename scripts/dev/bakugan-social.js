@@ -31,7 +31,7 @@ export function socialHead(page,origin=SITE_ORIGIN){
     // Query-bearing archive and unlisted share URLs must keep the original
     // clicked URL. Do not make a generic page claim the URL of every snapshot.
     if(page===null){
-        tags.push(meta('og:url',`${origin}${SECTIONS.route}/`));
+        tags.push(meta('og:url',`${origin}${SECTIONS.landingRoute || SECTIONS.route}/`));
         const payload=JSON.stringify(hubComponentEmbed(origin)).replaceAll('<','\\u003c');
         if(Buffer.byteLength(payload,'utf8')>3000)throw new Error('Discord hub component embed exceeds 3,000 bytes.');
         tags.push(`<script id="discord:component-embed" type="application/json">${payload}</script>`);

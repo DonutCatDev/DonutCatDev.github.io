@@ -7,7 +7,7 @@ import { getRouteDetails, sections } from '../scripts/site-config.js';
 test('every configured route has complete unique metadata', () => {
     const paths = ['/'];
     for (const [sectionKey, section] of Object.entries(sections)) {
-        paths.push(section.route);
+        paths.push(section.landingRoute || section.route);
         for (const subpageKey of Object.keys(section.subpages)) {
             paths.push(`/${sectionKey}/${subpageKey}`);
         }
@@ -25,7 +25,7 @@ test('the sitemap includes every indexable canonical route and omits the pilot',
     const sitemap = await readFile(new URL('../sitemap.xml', import.meta.url), 'utf8');
     const expected = ['/'];
     for (const [sectionKey, section] of Object.entries(sections)) {
-        expected.push(section.route+(section.type==='static'?'/':''));
+        expected.push((section.landingRoute || section.route)+(section.type==='static'?'/':''));
         Object.entries(section.subpages).forEach(([key, page]) => {
             if (page.indexable !== false) expected.push(`/${sectionKey}/${key}${page.type==='static'?'/':''}`);
         });
@@ -43,5 +43,8 @@ test('the sitemap includes every indexable canonical route and omits the pilot',
     assert.doesNotMatch(sitemap, /<loc>https:\/\/donutcat\.org\/baku\/shared\/?<\/loc>/);
     assert.equal(getRouteDetails('/baku/deckbuilder').indexable, false);
     assert.equal(getRouteDetails('/baku').standalone,true);
+    assert.equal(getRouteDetails('/baku').path,'/bakugan');
+    assert.equal(getRouteDetails('/bakugan').path,'/bakugan');
+    assert.doesNotMatch(sitemap,/<loc>https:\/\/donutcat\.org\/baku\/?<\/loc>/);
     assert.doesNotMatch(sitemap, /<loc>https:\/\/donutcat\.org\/baku\/deckbuilder\/?<\/loc>/);
 });

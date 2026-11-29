@@ -21,5 +21,6 @@ test('hub component payload uses link-only navigation within the chosen environm
         assert.equal(buttons.length,4);assert.ok(buttons.every(button=>button.type===2&&button.style===5&&new URL(button.url).origin===origin));
         assert.deepEqual(buttons.map(button=>new URL(button.url).pathname),['/baku/bakugan_card_archive/','/baku/bakugan-archive/','/baku/collection/','/baku/deckbuilder/']);
         assert.deepEqual(JSON.parse(/<script id="discord:component-embed" type="application\/json">(.+)<\/script>/.exec(socialHead(null,origin))[1]),value);
+        assert.ok(socialHead(null,origin).includes(`property="og:url" content="${origin}/bakugan/"`));
     }
 });

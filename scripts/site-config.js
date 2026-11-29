@@ -7,7 +7,8 @@ export const siteDefaults = {
 };
 
 export const pathAliases = {
-    '/bey/dmvbx-topcut-data-2': '/bey/dmvbx-topcut-data'
+    '/bey/dmvbx-topcut-data-2': '/bey/dmvbx-topcut-data',
+    '/baku': '/bakugan'
 };
 
 export const sections = {
@@ -91,45 +92,52 @@ export const sections = {
     },
     baku: {
         route: '/baku',
+        landingRoute: '/bakugan',
         label: 'Baku',
         title: 'Bakugan Hub',
         description: "Explore Bakugan cards and toys, manage your collection, and build decks across G1 and G2.",
         type: 'static',
         subpages: {
+            bakugan_card_archive: {
+                title: 'Bakugan Card Archive',
+                navLabel: 'Card Archive',
+                description: 'Search and filter Bakugan cards across generations, sets, card types, factions, stats, effects, and source details.',
+                type: 'static'
+            },
             'bakugan-archive': {
                 title: 'Bakugan Toy Archive',
+                navLabel: 'Toy Archive',
                 description: 'Explore a pilot catalog of physical Bakugan molds, attributes, treatments, and documented G1 and G2 variants.',
                 type: 'static',
                 indexable: false
             },
             collection: {
                 title: 'Bakugan Collection Manager',
+                navLabel: 'Collection Manager',
                 description: 'Manage cards and physical Bakugan, owned and wanted quantities, trade lists, virtual binders and local inventory backups.',
-                type: 'static',
-                indexable: false
-            },
-            shared: {
-                title: 'Shared Bakugan Lists',
-                description: 'Open an explicitly published, read-only Bakugan Have, Want or Trade list.',
                 type: 'static',
                 indexable: false
             },
             deckbuilder: {
                 title: 'Bakugan Deckbuilder',
+                navLabel: 'Deckbuilder',
                 description: 'Build G1 and G2 teams and decks, check format construction, compare cores and exact owned items, and save local drafts.',
+                type: 'static',
+                indexable: false
+            },
+            shared: {
+                title: 'Shared Bakugan Lists',
+                navLabel: 'Shared Lists',
+                description: 'Open an explicitly published, read-only Bakugan Have, Want or Trade list.',
                 type: 'static',
                 indexable: false
             },
             'account-help': {
                 title: 'Bakugan Account Help and Privacy',
+                navLabel: 'Help & Privacy',
                 description: 'Understand browser-local and online data, backups, account recovery, unlisted sharing and support.',
                 type: 'static',
                 indexable: false
-            },
-            bakugan_card_archive: {
-                title: 'Bakugan Card Archive',
-                description: 'Search and filter Bakugan cards across generations, sets, card types, factions, stats, effects, and source details.',
-                type: 'static'
             }
         }
     }
@@ -149,7 +157,7 @@ export function getRouteDetails(pathname) {
     }
 
     const segments = pathname.split('/').filter(Boolean);
-    const sectionKey = segments[0];
+    const sectionKey = segments.length===1 ? (Object.keys(sections).find(key=>sections[key].landingRoute===`/${segments[0]}`) || segments[0]) : segments[0];
     const section = sections[sectionKey];
     if (!section || segments.length > 2) {
         return null;
@@ -157,7 +165,7 @@ export function getRouteDetails(pathname) {
 
     if (segments.length === 1) {
         return {
-            path: section.route,
+            path: section.landingRoute || section.route,
             templateId: section.templateId,
             title: `${section.title} | DonutCat`,
             description: section.description,

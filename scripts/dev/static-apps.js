@@ -25,7 +25,7 @@ export function getStaticApps(environment = process.env) {
         if (page?.type !== 'static') throw new Error(`Missing static route for ${entry.page}.`);
         return {
             ...entry,
-            path: entry.page === null ? `${section.route}/` : `${section.route}/${entry.page}/`,
+            path: entry.page === null ? `${section.landingRoute || section.route}/` : `${section.route}/${entry.page}/`,
             source: entry.override && environment[entry.override] ? resolve(environment[entry.override]) : join(root, entry.directory),
             release: entry.release ? join(root, entry.release) : null
         };

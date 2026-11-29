@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { buildPages } from '../scripts/dev/build-pages.js';
 import { createPreviewServer } from '../scripts/dev/serve.js';
+import { bakuganNavItems } from '../scripts/dev/bakugan-navigation.js';
 import { checkProductionConfig, STAGING_API, PRODUCTION_API } from '../scripts/dev/staging-artifact.js';
 
 test('production assembly rejects a staging or unexpected API origin', () => {
@@ -24,12 +25,17 @@ test('staging build isolates config, adds noindex headers and banner, and leaves
     assert.deepEqual(JSON.parse(await readFile(join(output,'baku/collection/data/service-config.json'),'utf8')),{schemaVersion:1,apiOrigin:STAGING_API});
     assert.match(await readFile(join(output,'_headers'),'utf8'),/X-Robots-Tag: noindex, nofollow/);
     assert.match(await readFile(join(output,'robots.txt'),'utf8'),/Disallow: \//);
-    for (const path of ['index.html','baku/index.html','baku/bakugan_card_archive/index.html','baku/bakugan-archive/index.html','baku/collection/index.html','baku/deckbuilder/index.html','baku/shared/index.html']) {
+    for (const path of ['index.html','bakugan/index.html','baku/index.html','baku/bakugan_card_archive/index.html','baku/bakugan-archive/index.html','baku/collection/index.html','baku/deckbuilder/index.html','baku/shared/index.html']) {
         assert.match(await readFile(join(output,path),'utf8'),/Bakugan staging/);
     }
-    const hub=await readFile(join(output,'baku/index.html'),'utf8');
+    const hub=await readFile(join(output,'bakugan/index.html'),'utf8');
     assert.match(hub,/https:\/\/baku-stage\.donutcat\.org\/content\/bakugan-social\/hub\.png/);
     assert.match(hub,/discord:component-embed/);
+    assert.match(hub,/property="og:url" content="https:\/\/baku-stage\.donutcat\.org\/bakugan\/"/);
+    const alias=await readFile(join(output,'baku/index.html'),'utf8');assert.match(alias,/http-equiv="refresh" content="0;url=\/bakugan\/"/);assert.match(alias,/rel="canonical" href="https:\/\/donutcat\.org\/bakugan\/"/);
+    const routes=bakuganNavItems().map(item=>item.path);
+    for(const path of routes){const html=await readFile(join(output,path,'index.html'),'utf8'),links=[...html.matchAll(/class="bakugan-nav-link" href="([^"]+)"( aria-current="page")?/g)];assert.deepEqual(links.map(row=>row[1]),routes);assert.deepEqual(links.filter(row=>row[2]).map(row=>row[1]),[path]);assert.match(html,/href="\/styles\/bakugan-navigation\.css"/);}
+    const cards=await readFile(join(output,'baku/bakugan_card_archive/index.html'),'utf8');assert.match(cards,/<footer>[\s\S]*?Bakugan_Wiki:Bakugan_Card_Archive[\s\S]*?<\/footer>/);
     await assert.rejects(access(join(output,'CNAME')));
     await assert.rejects(access(join(output,'sitemap.xml')));
     assert.equal(await readFile(source,'utf8'),before);

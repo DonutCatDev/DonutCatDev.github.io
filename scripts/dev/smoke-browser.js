@@ -113,13 +113,25 @@ try {
     await until(() => evaluate("location.pathname === '/bey/dmvbx-topcut-data' && Boolean(document.querySelector('h1'))"), 'alias destination');
     assert.equal(await evaluate('location.pathname'), '/bey/dmvbx-topcut-data');
     passed('legacy alias canonicalizes');
+    const suiteRoutes=['/bakugan/','/baku/bakugan_card_archive/','/baku/bakugan-archive/','/baku/collection/','/baku/deckbuilder/','/baku/shared/','/baku/account-help/'];
+    for(const path of suiteRoutes){
+        await navigate(path);
+        assert.deepEqual(await evaluate("[...document.querySelectorAll('.bakugan-navigation a')].map(a=>a.getAttribute('href'))"),suiteRoutes);
+        assert.equal(await evaluate("document.querySelector('.bakugan-navigation [aria-current=page]').getAttribute('href')"),path);
+        assert.equal(await evaluate("document.querySelector('.bakugan-brand').getAttribute('href')"),'/bakugan/');
+        await call('Emulation.setDeviceMetricsOverride',{width:320,height:800,deviceScaleFactor:1,mobile:true});
+        assert.ok(await evaluate("document.querySelector('.bakugan-header').getBoundingClientRect().right<=innerWidth&&[...document.querySelectorAll('.bakugan-navigation a')].every(a=>a.getBoundingClientRect().right<=innerWidth)"),`Header fits ${path} on mobile`);
+        await call('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
+    }
+    await call('Page.navigate',{url:`${origin}/baku`});await until(()=>evaluate("location.pathname==='/bakugan/'&&Boolean(document.querySelector('.hub-grid'))"),'legacy /baku redirects to new canonical hub');
+    passed('all seven Bakugan pages share complete navigation and current page state at narrow and wide widths; legacy hub redirects');
     await navigate('/baku/bakugan_card_archive/', "Boolean(document.querySelector('.search-shell'))");
     const cardTheme = await archiveTheme();
     const sharedStyles = await (await fetch(`${origin}/styles/bakugan-archive.css`)).text();
     assert.equal(sharedStyles, await (await fetch(`${origin}/baku/bakugan_card_archive/styles/main.css`)).text());
     await navigate('/');
-    await evaluate("document.querySelector('nav a[href=\"/baku/\"]').click()");
-    await until(()=>evaluate("location.pathname==='/baku/'&&Boolean(document.querySelector('.hub-grid'))"),'main nav loads standalone Bakugan hub');
+    await evaluate("document.querySelector('nav a[href=\"/bakugan/\"]').click()");
+    await until(()=>evaluate("location.pathname==='/bakugan/'&&Boolean(document.querySelector('.hub-grid'))"),'main nav loads standalone Bakugan hub');
     assert.equal(await evaluate("document.querySelectorAll('.hub-tool').length"),4);
     assert.equal(await evaluate("getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()"),'#040b1b');
     assert.equal(await evaluate("document.querySelector('meta[property=\"og:image\"]').content"),'https://donutcat.org/content/bakugan-social/hub.png');
@@ -136,7 +148,7 @@ try {
     assert.equal(await evaluate("document.querySelector('meta[name=robots]').content"), 'noindex,follow');
     assert.equal(await evaluate("document.querySelector('h1').textContent"), 'Bakugan Toy Archive');
     await evaluate('history.back()');
-    await until(() => evaluate("location.pathname === '/baku/' && document.querySelector('.hub-grid')"), 'Back restores standalone hub');
+    await until(() => evaluate("location.pathname === '/bakugan/' && document.querySelector('.hub-grid')"), 'Back restores standalone hub');
     await evaluate('history.forward()'); await readyCatalog();
     assert.equal(await evaluate("document.querySelectorAll('script[src$=\"bootstrap.js\"]').length"), 1);
     passed('hub navigation loads standalone pilot and metadata');
@@ -356,7 +368,7 @@ try {
     passed('three mount/cleanup cycles leave no reacting listeners or content');
 
     // Synthetic legacy collection in this isolated browser profile only.
-    await navigate('/baku/');
+    await navigate('/bakugan/');
     const legacyKey = 'bakugan-card-archive.collection.v1', sharedKey = 'bakugan-suite.inventory.v2';
     const legacy = JSON.stringify({ schemaVersion: 1, items: { 'wiki-279791': { quantity: 5, name: 'Aquos Hydorous Ultra' }, 'wiki-99999999': { quantity: 2, name: 'Unmatched fixture' } } });
     await evaluate(`localStorage.setItem(${JSON.stringify(legacyKey)}, ${JSON.stringify(legacy)}); localStorage.removeItem(${JSON.stringify(sharedKey)})`);
@@ -786,7 +798,7 @@ try {
 
     // Deckbuilder uses the actual pinned catalogs and the same isolated guest
     // inventory. The saved library is synthetic and exists only in this profile.
-    await navigate('/baku/');await evaluate("document.querySelector('.hub-grid a[href=\"/baku/deckbuilder/\"]').click()");
+    await navigate('/bakugan/');await evaluate("document.querySelector('.hub-grid a[href=\"/baku/deckbuilder/\"]').click()");
     await until(()=>evaluate("location.pathname==='/baku/deckbuilder/' && document.querySelector('[aria-label=\"Catalog status\"]')?.textContent.includes('1,620 toy variants')"),'deckbuilder catalog loaded');
     assert.equal(await evaluate("document.querySelector('h1').textContent"),'Bakugan Deckbuilder');assert.equal(await evaluate("document.querySelector('meta[name=robots]').content"),'noindex,follow');
     const deckKey='bakugan-suite.decks.v1';const savedLibrary=()=>evaluate(`JSON.parse(localStorage.getItem(${JSON.stringify(deckKey)}))`);

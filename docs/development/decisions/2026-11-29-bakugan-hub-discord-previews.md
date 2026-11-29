@@ -1,5 +1,7 @@
 # Bakugan landing page and Discord sharing
 
+**Follow-up:** The owner subsequently chose `/bakugan/` as the canonical landing route; `/baku/` is a compatibility redirect and all tool subpaths remain `/baku/...`. See [shared navigation and canonical hub](2026-11-29-bakugan-shared-navigation.md).
+
 ## Shipped in this change
 
 `/baku/` is now a standalone document assembled from `bakugan-hub/`, with the same pinned navy, cyan, gold and red Card Archive stylesheet as the rest of the suite. The main site navigation enters this document directly instead of mounting its generic project grid. All existing archive, collection, Deckbuilder, shared-list and help URLs are preserved. The hub belongs in the site repo because it is the navigation and presentation layer across otherwise independent releases. Both builds emit it at the canonical directory; staging still overlays its banner, noindex headers and independent API configuration.
