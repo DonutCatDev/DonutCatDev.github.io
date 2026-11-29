@@ -20,14 +20,14 @@ The original goal was to grow the Card Archive into a suite of tools for cards, 
 
 | Local checkout | Role | Baseline / latest locally advanced dependency pin |
 | --- | --- | --- |
-| `S:/Project/donutcatdev.github.io` | Main site and pinned release assembly | `147b318` plus local Serpenoid pin update |
+| `S:/Project/donutcatdev.github.io` | Main site and pinned release assembly | `83384f6` plus local named-table pin update |
 | `S:/Bakugan/website_stuff/bakugan_card_archive` | Card data and interface | `65d5263` |
-| `S:/Bakugan/website_stuff/bakugan_toy_archive` | Physical catalog | `d11c50b` / `2026-11-29-pilot.23` |
+| `S:/Bakugan/website_stuff/bakugan_toy_archive` | Physical catalog | `a55dd7b` / `2026-11-29-pilot.24` |
 | `S:/Bakugan/website_stuff/bakugan_collection` | Inventory, account config, shared lists and help | `a66aebb` / `2026-11-29-account.19` |
 | `S:/Bakugan/website_stuff/bakugan_deckbuilder` | Deck editor and rules | `51a0fa5` / `2026-11-29-deck.17` |
 | `S:/Bakugan/website_stuff/bakugan_services` | Worker API and D1 migrations | `5ccd316` |
 
-At the original handoff inspection the checkouts aligned with their tracking refs. The latest Serpenoid review advances the Toy Archive pin locally; check tracking refs before pushing. This describes local Git evidence, not a fresh production HTTP check. The previous chat deployed the navigation update to staging, verified all routes and pinned clients, and the owner subsequently pushed the main-site commit (as indicated by the tracking ref). Check deployment workflow status if live production behavior matters.
+At the original handoff inspection the checkouts aligned with their tracking refs. The latest named-table review advances the Toy Archive pin locally; check tracking refs before pushing. This describes local Git evidence, not a fresh production HTTP check. The previous chat deployed the navigation update to staging, verified all routes and pinned clients, and the owner subsequently pushed the main-site commit (as indicated by the tracking ref). Check deployment workflow status if live production behavior matters.
 
 ## Shared working convention
 

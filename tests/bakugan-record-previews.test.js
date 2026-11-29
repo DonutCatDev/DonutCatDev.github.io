@@ -134,3 +134,13 @@ test('inline Serpenoid record uses the exact parent article revision and physica
     assert.match(renderRecord(record,origin),/Early Japanese version/);
     assert.match(renderRecord(record,origin),/item=toy-1634/);
 });
+
+
+test('two-sided Preyas II share previews preserve the whole pair without single G-Power',async()=>{
+    const toys=await load('../vendor/bakugan_toy_archive/public/data/toys.json');
+    const record=projectRecords({cards:[]},toys).find(r=>r.id==='toy-1699');
+    assert.equal(record.title,'Aquos Preyas II');assert.equal(record.revision,854409);
+    assert.equal(record.facts.some(([label])=>label==='G-Power'),false);
+    assert.match(record.facts.find(([label])=>label==='Physical detail')[1],/460 \/ 360 G/);
+    assert.match(renderRecord(record,origin),/item=toy-1699/);
+});

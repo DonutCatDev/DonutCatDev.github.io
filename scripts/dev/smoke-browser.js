@@ -59,7 +59,7 @@ async function navigate(path, ready) {
     await until(() => evaluate(`performance.timeOrigin !== ${previousOrigin} && location.pathname === ${JSON.stringify(new URL(path, origin).pathname)} && (${ready || "Boolean(document.querySelector('h1'))"})`), `navigation to ${path}`);
 }
 function passed(message) { checks++; console.log(`PASS ${message}`); }
-async function readyCatalog() { await until(() => evaluate("document.querySelector('.result-summary')?.textContent.includes('of 1651 variants') && !document.querySelector('.search-panel').hidden"), 'catalog loaded'); }
+async function readyCatalog() { await until(() => evaluate("document.querySelector('.result-summary')?.textContent.includes('of 1704 variants') && !document.querySelector('.search-panel').hidden"), 'catalog loaded'); }
 async function readyCollection() { await until(() => evaluate("Boolean(document.querySelector('#inventory-result-count')) && document.querySelector('.collection-manager').textContent.includes('catalog items.')"), 'collection catalogs loaded'); }
 async function choose(key, value) { await evaluate(`(() => { const control = document.getElementById(${JSON.stringify(`toy-${key}`)}); control.value = ${JSON.stringify(value)}; control.dispatchEvent(new Event('change', { bubbles: true })); })()`); }
 async function archiveTheme() {
@@ -155,13 +155,13 @@ try {
     assert.deepEqual(await archiveTheme(), cardTheme);
     passed('card and toy archives share the same baseline stylesheet and computed theme');
     await choose('generation', 'G1');
-    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^589 of 1651 variants/);
+    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^642 of 1704 variants/);
     await evaluate("document.getElementById('toy-query').value = 'Delta Dragonoid'; document.querySelector('.search-panel').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))");
-    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^20 of 1651 variants/);
+    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^20 of 1704 variants/);
     await choose('faction', 'Pyrus');
-    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^9 of 1651 variants/);
+    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^9 of 1704 variants/);
     await choose('treatment', 'Pearl');
-    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^1 of 1651 variants/);
+    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^1 of 1704 variants/);
     await evaluate("document.querySelector('[data-item]').click()");
     assert.equal(await evaluate("document.querySelector('dialog').open"), true);
     assert.equal(await evaluate('document.activeElement.id'), 'toy-detail-heading');
@@ -173,8 +173,8 @@ try {
     assert.equal(await evaluate("document.querySelector('dialog a[href*=\"Template\"]').href.includes('B1_Delta_Dragonoid_Bakulog')"), true);
     assert.equal(await evaluate("document.querySelector('dialog a[href*=oldid]').href.includes('oldid=849669')"), true);
     assert.equal(await evaluate("Boolean(document.querySelector('dialog a[href*=\"oldid=858181\"]'))"), true);
-    assert.match(await evaluate("document.querySelector('.coverage').textContent"), /1651 reviewed against captured revisions/);
-    assert.match(await evaluate("document.querySelector('.coverage').textContent"), /747 documented product records.*1072 of 1651 variants with matched product releases/);
+    assert.match(await evaluate("document.querySelector('.coverage').textContent"), /1704 reviewed against captured revisions/);
+    assert.match(await evaluate("document.querySelector('.coverage').textContent"), /748 documented product records.*1073 of 1704 variants with matched product releases/);
     await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
     await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
     await until(() => evaluate("!document.querySelector('dialog').open"), 'Escape closes details');
@@ -205,7 +205,7 @@ try {
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Single printed G-PowerNot recorded/);
     await evaluate("document.querySelector('dialog .dialog-close').click()");
     await navigate('/baku/bakugan-archive/?generation=G1&q=Preyas+G-Power+wheel&faction=Ventus&view=variants'); await readyCatalog();
-    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^1 of 1651 variants/);
+    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^1 of 1704 variants/);
     await evaluate("document.querySelector('[data-item=toy-1621]').click()");
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /G-Power wheel: 450 \/ 520 \/ 660 G/);
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Single printed G-PowerNot recorded/);
@@ -215,7 +215,7 @@ try {
     await evaluate("document.querySelector('dialog .dialog-close').click()");
     passed('legacy physical distinctions, shell and wheel attributes, unknown power, and accessible model disclosure');
     await navigate('/baku/bakugan-archive/?faction=unknown&treatment=Clear&view=variants'); await readyCatalog();
-    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^8 of 1651 variants/);
+    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^11 of 1704 variants/);
     assert.equal(await evaluate("document.getElementById('toy-faction').value"),'unknown');
     await call('Page.reload'); await readyCatalog();
     assert.equal(await evaluate("document.getElementById('toy-faction').value"),'unknown');
@@ -235,9 +235,9 @@ try {
     await evaluate("document.querySelector('dialog .dialog-close').click()");
     passed('unknown-attribute filter, refresh, Clear detail, collection handoff and static permalink at 320px');
     await navigate('/baku/bakugan-archive/?generation=G1&q=Serpent&edition=28+mm+%28B1%29'); await readyCatalog();
-    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^18 of 1651 variants/);
+    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^18 of 1704 variants/);
     await choose('faction','Pyrus'); await choose('treatment','Pearl');
-    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^2 of 1651 variants/);
+    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^2 of 1704 variants/);
     await navigate('/baku/bakugan-archive/?item=toy-1634', "Boolean(document.querySelector('dialog')?.open)");
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Early Japanese version/);
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Single printed G-Power310 G/);
@@ -251,6 +251,26 @@ try {
     await call('Emulation.setDeviceMetricsOverride', {width:1280,height:900,deviceScaleFactor:1,mobile:false});
     await navigate('/baku/bakugan-archive/'); await readyCatalog();
     passed('inline Serpenoid source, Japanese alias, treatment filters, collection handoff and static share link');
+    await navigate('/baku/bakugan-archive/?generation=G1&q=Preyas+II&edition=B2&treatment=Special+Attack&view=variants'); await readyCatalog();
+    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^6 of 1704 variants/);
+    await evaluate("document.querySelector('[data-item=toy-1699]').click()");
+    assert.match(await evaluate("document.querySelector('dialog').textContent"), /Two-sided printed G-Powers: 460 \/ 360 G/);
+    assert.match(await evaluate("document.querySelector('dialog').textContent"), /Single printed G-PowerNot recorded/);
+    await call('Emulation.setDeviceMetricsOverride', {width:320,height:800,deviceScaleFactor:1,mobile:false});
+    assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
+    await evaluate("document.querySelector('dialog a[href*=\"/baku/collection/\"]').click()"); await readyCollection();
+    assert.match(await evaluate("document.querySelector('.inventory-results article[data-key=\"toy:toy-1699\"]').textContent"), /Preyas II.*460 \/ 360 G/);
+    await navigate('/baku/toy/toy-1699/'); assert.match(await evaluate("document.querySelector('main h1').textContent"), /Aquos Preyas II/);
+    assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
+    await call('Emulation.setDeviceMetricsOverride', {width:1280,height:900,deviceScaleFactor:1,mobile:false});
+    await navigate('/baku/bakugan-archive/?q=Limulus+BCV-02&view=variants'); await readyCatalog();
+    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^1 of 1704 variants/);
+    await evaluate("document.querySelector('[data-item=toy-1656]').click()");
+    assert.match(await evaluate("document.querySelector('dialog').textContent"), /Exploding Brawler Edition/);
+    await navigate('/baku/bakugan-archive/?faction=unknown&q=Harpus&view=variants'); await readyCatalog();
+    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^2 of 1704 variants/);
+    await navigate('/baku/bakugan-archive/'); await readyCatalog();
+    passed('named legacy tables preserve two-sided pairs, exact package search and unknown-attribute Clear specimens');
     await evaluate("document.querySelector('.secondary').click(); const query = document.getElementById('toy-query'); query.value = '<img src=x onerror=window.injected=true>'; query.dispatchEvent(new Event('input', { bubbles: true }))");
     await until(() => evaluate("document.querySelector('.result-summary').textContent.startsWith('0 of')"), 'empty search');
     assert.equal(await evaluate('Boolean(window.injected)'), false);
@@ -261,7 +281,7 @@ try {
     await evaluate("document.querySelector('.paging button:last-child').click()");
     assert.equal(await evaluate("new URLSearchParams(location.search).get('page')"), '2');
     await call('Page.reload'); await readyCatalog();
-    assert.equal(await evaluate("document.querySelector('.paging span').textContent"), 'Page 2 of 138');
+    assert.equal(await evaluate("document.querySelector('.paging span').textContent"), 'Page 2 of 142');
     passed('safe URL/search text, empty state, pagination and direct refresh');
     await navigate('/baku/bakugan-archive/?item=toy-0043', "Boolean(document.querySelector('dialog')?.open)");
     assert.match(await evaluate('document.title'), /Aquos Hydorous/);
@@ -293,7 +313,7 @@ try {
     passed('direct variant links and unknown item recovery');
 
     await navigate('/baku/bakugan-archive/?q=Haos+Howlkor+Ultra+Starter+Set&series=Battle+Planet&view=variants'); await readyCatalog();
-    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^3 of 1651 variants/);
+    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^3 of 1704 variants/);
     await evaluate("document.querySelector('[data-item=toy-0033]').click()");
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Haos Howlkor Ultra Starter Set/);
     await navigate('/baku/bakugan-archive/?item=toy-0006', "Boolean(document.querySelector('dialog')?.open)");
@@ -308,7 +328,7 @@ try {
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Not yet verified/);
     passed('special treatments retain distinct variants and honest gameplay evidence');
     await navigate('/baku/bakugan-archive/?q=Gear+Up+Pack&treatment=Hexagonal&faction=Ventus&view=variants'); await readyCatalog();
-    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^1 of 1651 variants/);
+    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^1 of 1704 variants/);
     await evaluate("document.querySelector('[data-item=toy-0098]').click()");
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Gear Up Pack \(Hexagonal\)/);
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Base Character Card link pending review/);
@@ -317,7 +337,7 @@ try {
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Baku-Gear Solo \(Translucent\)/);
     passed('treated variants have independent package search, direct links, and pending gameplay evidence');
     await navigate('/baku/bakugan-archive/?series=Armored+Alliance'); await readyCatalog();
-    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^266 of 1651 variants/);
+    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^266 of 1704 variants/);
     assert.equal(await evaluate("document.querySelectorAll('.toy-tile').length"), 12);
     await call('Page.reload'); await readyCatalog();
     assert.equal(await evaluate("document.getElementById('toy-series').value"), 'Armored Alliance');
@@ -328,20 +348,20 @@ try {
     passed('series filter and refresh distinguish season-specific variants and exact card links');
 
     await navigate('/baku/bakugan-archive/?series=Armored+Alliance&q=Batrix&edition=Ultra&view=variants'); await readyCatalog();
-    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^5 of 1651 variants/);
+    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^5 of 1704 variants/);
     await evaluate("document.querySelector('[data-item=toy-0383]').click()");
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Translucent/);
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Base Character Card link pending review/);
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Batrix Ultra \/ Darkus Ramparian Ultra Baku-Gear Pack/);
     await navigate('/baku/bakugan-archive/?series=Battle+Planet&q=Phaedrus&edition=Ultra&faction=Darkus&view=variants'); await readyCatalog();
-    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^1 of 1651 variants/);
+    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^1 of 1704 variants/);
     assert.match(await evaluate("document.querySelector('.toy-tile').textContent"), /Diamond/);
     passed('bulk-capture cross-source release evidence and Diamond-only exclusion remain searchable');
 
     await navigate('/baku/bakugan-archive/?q=Darkus+Hydorous+Ultra+Aurelus+Garganoid+Ultra+Battle+Pack&series=Battle+Planet&view=variants'); await readyCatalog();
-    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^5 of 1651 variants/);
+    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^5 of 1704 variants/);
     await navigate('/baku/bakugan-archive/?q=Pyrus+Pegatrix+Ultra+Baku-Gear+Solo&series=Armored+Alliance&kind=Bakugan&view=variants'); await readyCatalog();
-    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^1 of 1651 variants/);
+    assert.match(await evaluate("document.querySelector('.result-summary').textContent"), /^1 of 1704 variants/);
     await evaluate("document.querySelector('[data-item=toy-0436]').click()");
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Translucent/);
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Format legality has not been checked/);
@@ -864,7 +884,7 @@ try {
     // Deckbuilder uses the actual pinned catalogs and the same isolated guest
     // inventory. The saved library is synthetic and exists only in this profile.
     await navigate('/bakugan/');await evaluate("document.querySelector('.hub-grid a[href=\"/baku/deckbuilder/\"]').click()");
-    await until(()=>evaluate("location.pathname==='/baku/deckbuilder/' && document.querySelector('[aria-label=\"Catalog status\"]')?.textContent.includes('1,651 toy variants')"),'deckbuilder catalog loaded');
+    await until(()=>evaluate("location.pathname==='/baku/deckbuilder/' && document.querySelector('[aria-label=\"Catalog status\"]')?.textContent.includes('1,704 toy variants')"),'deckbuilder catalog loaded');
     assert.equal(await evaluate("document.querySelector('h1').textContent"),'Bakugan Deckbuilder');assert.equal(await evaluate("document.querySelector('meta[name=robots]').content"),'noindex,follow');
     const deckKey='bakugan-suite.decks.v1';const savedLibrary=()=>evaluate(`JSON.parse(localStorage.getItem(${JSON.stringify(deckKey)}))`);
     const activeDeck=async()=>{const lib=await savedLibrary();return lib?.decks.find(deck=>deck.id===lib.activeId);};
@@ -883,7 +903,7 @@ try {
     assert.equal(await rawInventory(),guestBefore);
     await deckSave(()=>evaluate("document.querySelector('[data-action=increase-card][data-id=\"wiki-901\"]').click()"));assert.equal(await deckState(),'incomplete');assert.match(await evaluate("document.querySelector('.deck-issues').textContent"),/1 Gold frame/);
     await deckSave(()=>evaluate("document.querySelector('[data-action=decrease-card][data-id=\"wiki-901\"]').click()"));assert.equal(await deckState(),'checks-passed');
-    await call('Page.reload');await until(()=>evaluate("document.querySelector('[aria-label=\"Catalog status\"]')?.textContent.includes('1,651 toy variants') && document.querySelector('.deck-check-status')"),'G1 saved reload');assert.equal(await deckState(),'checks-passed');
+    await call('Page.reload');await until(()=>evaluate("document.querySelector('[aria-label=\"Catalog status\"]')?.textContent.includes('1,704 toy variants') && document.querySelector('.deck-check-status')"),'G1 saved reload');assert.equal(await deckState(),'checks-passed');
     passed('G1 draft saves exact physical variants and frame zones, checks Gate/Ability colors, restores on refresh and never writes inventory');
 
     await createDeckUI('G2 browser fixture','g2-bp-tcg-v1');await browseDeck('team');for(const id of ['toy-0019','toy-0020','toy-0043'])await addDeckItem(id);
@@ -999,7 +1019,7 @@ try {
     passed('Support type filters, exact Gear factions, captured package evidence and collection handoff work at 320px');
 
 
-    await navigate('/baku/deckbuilder/');await until(()=>evaluate("document.querySelector('[aria-label=\"Catalog status\"]')?.textContent.includes('1,651 toy variants')"),'manual Character catalog loaded');
+    await navigate('/baku/deckbuilder/');await until(()=>evaluate("document.querySelector('[aria-label=\"Catalog status\"]')?.textContent.includes('1,704 toy variants')"),'manual Character catalog loaded');
     await createDeckUI('Manual Character browser fixture','g2-all-seasons-fusion-v1');await browseDeck('team');
     for(const id of ['toy-0019','toy-0020','toy-1206'])await addDeckItem(id);
     assert.equal((await activeDeck()).team[2].cardId,null);
