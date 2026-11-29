@@ -121,6 +121,12 @@ export const sections = {
                 type: 'static',
                 indexable: false
             },
+            'account-help': {
+                title: 'Bakugan Account Help and Privacy',
+                description: 'Understand browser-local and online data, backups, account recovery, unlisted sharing and support.',
+                type: 'static',
+                indexable: false
+            },
             bakugan_card_archive: {
                 title: 'Bakugan Card Archive',
                 description: 'Search and filter Bakugan cards across generations, sets, card types, factions, stats, effects, and source details.',

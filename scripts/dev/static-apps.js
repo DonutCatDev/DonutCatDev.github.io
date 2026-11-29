@@ -9,10 +9,11 @@ const root = resolve(import.meta.dirname, '..', '..');
 const manifest = [
     { section: 'baku', page: 'bakugan_card_archive', directory: 'vendor/bakugan_card_archive/public', override: 'BAKUGAN_ARCHIVE_PUBLIC', required: ['index.html', 'data/cards.json', 'scripts/app.js', 'styles/main.css'] },
     { section: 'baku', page: 'bakugan-archive', directory: 'vendor/bakugan_toy_archive/public', release: 'vendor/bakugan_toy_archive/release.json', contract: 'toy-catalog', required: ['index.html', 'data/toys.json', 'scripts/app.js'] },
-    { section: 'baku', page: 'collection', directory: 'vendor/bakugan_collection/public', release: 'vendor/bakugan_collection/release.json', contract: 'collection-app', required: ['index.html', 'scripts/app.js', 'scripts/lib/inventory.js', 'scripts/lib/service-api.js', 'scripts/lib/archive-account.js', 'data/service-config.json', 'shared/index.html', 'styles/main.css'], separateDirectories: ['shared'] },
+    { section: 'baku', page: 'collection', directory: 'vendor/bakugan_collection/public', release: 'vendor/bakugan_collection/release.json', contract: 'collection-app', required: ['index.html', 'scripts/app.js', 'scripts/lib/inventory.js', 'scripts/lib/service-api.js', 'scripts/lib/archive-account.js', 'data/service-config.json', 'shared/index.html', 'help/index.html', 'styles/main.css'], separateDirectories: ['shared', 'help'] },
     // The enclosing collection release checksums this subtree. Copy it only
     // to its own canonical static route, not a nested duplicate.
     { section: 'baku', page: 'shared', directory: 'vendor/bakugan_collection/public/shared', required: ['index.html'] },
+    { section: 'baku', page: 'account-help', directory: 'vendor/bakugan_collection/public/help', required: ['index.html'] },
     { section: 'baku', page: 'deckbuilder', directory: 'vendor/bakugan_deckbuilder/public', release: 'vendor/bakugan_deckbuilder/release.json', contract: 'deckbuilder-app', required: ['index.html', 'scripts/app.js', 'scripts/account-shell.js', 'scripts/shared-deck.js', 'scripts/deck-snapshot.js', 'scripts/lib/account-workspace.js', 'scripts/lib/account-ownership.js', 'scripts/lib/deck-service-api.js', 'scripts/lib/formats.js', 'scripts/lib/validate.js', 'styles/main.css'] }
 ];
 

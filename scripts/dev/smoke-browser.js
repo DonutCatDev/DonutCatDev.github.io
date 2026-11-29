@@ -759,7 +759,8 @@ try {
     signedIn=bob;await navigate('/baku/collection/');await until(()=>evaluate("Boolean(document.querySelector('[data-action=export-saved-account]:not([disabled])'))"),'saved inventory backup available');
     await evaluate("(() => {const original=URL.createObjectURL; URL.createObjectURL=blob=>{window.testBackup=blob.text();return original.call(URL,blob)};const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(!this.download)click.call(this)}})()");
     await accountButton('export-saved-account');await until(()=>evaluate("Boolean(window.testBackup)"),'saved inventory download');
-    assert.deepEqual(JSON.parse(await evaluate('window.testBackup')),heads.get(bob).inventory);
+    const recoveredInventoryBackup=await evaluate('window.testBackup');
+    assert.deepEqual(JSON.parse(recoveredInventoryBackup),heads.get(bob).inventory);
     await accountButton('delete-account');await until(()=>evaluate("Boolean(document.querySelector('dialog[open] input'))"),'delete confirmation');
     await accountButton('confirm-account-dialog');assert.equal(deletionRequests,0);
     await accountButton('close-account-dialog');assert.equal(deletionRequests,0);
@@ -1027,6 +1028,9 @@ try {
     await deckAccountButton('account-sync');await until(()=>evaluate("document.querySelector('.deck-account-state')?.textContent.includes('Synced account revision 1')"),'deck receipt replay');
     assert.deepEqual(deckWrites[0],deckWrites[1]);assert.deepEqual(await savedLibrary(),deckGuestBefore);
     assert.equal(deckHead.library.decks.length,deckGuestBefore.decks.length);assert.ok(deckHead.library.decks.every(d=>!deckGuestBefore.decks.some(g=>g.id===d.id)));
+    await evaluate('window.testDeckBackup=null');await waitDeckAccountButton('account-export-saved');await deckAccountButton('account-export-saved');
+    await until(()=>evaluate('Boolean(window.testDeckBackup)'),'nonempty saved deck backup');const recoveredDeckBackup=await evaluate('window.testDeckBackup');
+    assert.deepEqual(JSON.parse(recoveredDeckBackup),deckHead.library);
     await evaluate("document.querySelector('form[data-account-form=share]').requestSubmit()");
     await until(()=>evaluate("Boolean(document.querySelector('dialog[open] [aria-label=\"Published deck snapshot\"]'))"),'deck publication preview');
     await deckAccountButton('account-confirm');await waitDeckAccountButton('account-retry-publish');await deckAccountButton('account-retry-publish');await waitDeckAccountButton('account-confirm');await deckAccountButton('account-confirm');
@@ -1105,6 +1109,29 @@ try {
     await call('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
     await call('Fetch.disable');intercept=null;
     passed('Card and Toy Archive online quantity edits preserve guest data and unrelated records, retry exact writes, recover conflicts, validate trade counts and isolate switched accounts');
+
+    // Round-trip the real downloaded synthetic account backups into guest
+    // workspaces only after all earlier isolation checks have completed.
+    await navigate('/baku/account-help/');assert.equal(await evaluate("document.querySelector('h1').textContent"),'Account help and privacy');
+    assert.equal(await evaluate("document.querySelector('link[rel=canonical]').href"),'https://donutcat.org/baku/account-help/');
+    assert.equal(await evaluate("getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()"),'#040b1b');
+    await call('Emulation.setDeviceMetricsOverride',{width:320,height:800,deviceScaleFactor:1,mobile:true});assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
+    await evaluate("document.querySelector('a[href=\"/baku/collection/\"]').click()");await readyCollection();
+    await evaluate(`(() => {const t=new DataTransfer();t.items.add(new File([${JSON.stringify(recoveredInventoryBackup)}],'saved-inventory.json',{type:'application/json'}));const input=document.getElementById('inventory-import-file');input.files=t.files;input.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+    await until(()=>evaluate("Boolean(document.querySelector('dialog[open] #inventory-import-heading'))"),'saved inventory recovery preview');
+    assert.equal(await rawInventory(),guestBefore);await evaluate("document.querySelector('[data-action=confirm-import]').click()");
+    await until(()=>evaluate(`${sharedItem('toy:toy-b-private')}?.notes==='BOB PRIVATE NOTE'`),'saved inventory restored to guest');
+    assert.deepEqual(await evaluate(sharedItem('toy:toy-b-private')),JSON.parse(recoveredInventoryBackup).items[0]);
+    await navigate('/baku/deckbuilder/');await until(()=>evaluate("Boolean(document.querySelector('#deck-import-file'))"),'deck recovery ready');
+    const beforeRecovery=await savedLibrary();
+    await evaluate(`(() => {const t=new DataTransfer();t.items.add(new File([${JSON.stringify(recoveredDeckBackup)}],'saved-decks.json',{type:'application/json'}));const input=document.getElementById('deck-import-file');input.files=t.files;input.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+    await until(()=>evaluate("document.querySelector('dialog[open] #deck-dialog-title')?.textContent==='Preview deck import'"),'saved deck recovery preview');
+    assert.deepEqual(await savedLibrary(),beforeRecovery);await deckSave(()=>deckButton('confirm-dialog'));
+    const restoredLibrary=await savedLibrary(), sourceLibrary=JSON.parse(recoveredDeckBackup);
+    assert.equal(restoredLibrary.decks.length,beforeRecovery.decks.length+sourceLibrary.decks.length);
+    for(const source of sourceLibrary.decks){const {id,...expected}=source;assert.ok(restoredLibrary.decks.slice(beforeRecovery.decks.length).some(({id:copyId,...copy})=>copyId!==id&&JSON.stringify(copy)===JSON.stringify(expected)));}
+    assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
+    passed('shared-theme account help and mobile recovery; downloaded online inventory and deck backups import through confirmed guest previews');
 
     assert.deepEqual(errors, [], 'No unhandled browser exceptions');
     console.log(`Browser smoke passed: ${checks} checks. Screenshots: test-results/toy-pilot-{mobile,desktop}.png`);
