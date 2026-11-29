@@ -20,14 +20,14 @@ The original goal was to grow the Card Archive into a suite of tools for cards, 
 
 | Local checkout | Role | Baseline / latest locally advanced dependency pin |
 | --- | --- | --- |
-| `S:/Project/donutcatdev.github.io` | Main site and pinned release assembly | `f6625ad` plus local Clear review pin update |
+| `S:/Project/donutcatdev.github.io` | Main site and pinned release assembly | `147b318` plus local Serpenoid pin update |
 | `S:/Bakugan/website_stuff/bakugan_card_archive` | Card data and interface | `65d5263` |
-| `S:/Bakugan/website_stuff/bakugan_toy_archive` | Physical catalog | `a545c99` / `2026-11-29-pilot.22` |
-| `S:/Bakugan/website_stuff/bakugan_collection` | Inventory, account config, shared lists and help | `ef33ce8` / `2026-11-29-account.18` |
-| `S:/Bakugan/website_stuff/bakugan_deckbuilder` | Deck editor and rules | `2d910ef` / `2026-11-29-deck.16` |
+| `S:/Bakugan/website_stuff/bakugan_toy_archive` | Physical catalog | `d11c50b` / `2026-11-29-pilot.23` |
+| `S:/Bakugan/website_stuff/bakugan_collection` | Inventory, account config, shared lists and help | `a66aebb` / `2026-11-29-account.19` |
+| `S:/Bakugan/website_stuff/bakugan_deckbuilder` | Deck editor and rules | `51a0fa5` / `2026-11-29-deck.17` |
 | `S:/Bakugan/website_stuff/bakugan_services` | Worker API and D1 migrations | `5ccd316` |
 
-At the original handoff inspection the checkouts aligned with their tracking refs. The latest Clear review advances three dependency pins locally; check tracking refs before pushing. This describes local Git evidence, not a fresh production HTTP check. The previous chat deployed the navigation update to staging, verified all routes and pinned clients, and the owner subsequently pushed the main-site commit (as indicated by the tracking ref). Check deployment workflow status if live production behavior matters.
+At the original handoff inspection the checkouts aligned with their tracking refs. The latest Serpenoid review advances the Toy Archive pin locally; check tracking refs before pushing. This describes local Git evidence, not a fresh production HTTP check. The previous chat deployed the navigation update to staging, verified all routes and pinned clients, and the owner subsequently pushed the main-site commit (as indicated by the tracking ref). Check deployment workflow status if live production behavior matters.
 
 ## Shared working convention
 

@@ -123,3 +123,14 @@ test('Clear toy permalinks preserve unknown attribute and known or missing print
     assert.match(renderRecord(siege, origin), /Attribute unknown Siege/);
     assert.match(renderRecord(siege, origin), /item=toy-1626/);
 });
+
+
+test('inline Serpenoid record uses the exact parent article revision and physical facts', async()=>{
+    const toys=await load('../vendor/bakugan_toy_archive/public/data/toys.json');
+    const record=projectRecords({cards:[]},toys).find(r=>r.id==='toy-1634');
+    assert.equal(record.title,'Pyrus Serpenoid');assert.equal(record.revision,864881);
+    assert.equal(record.source,'https://bakugan.wiki/wiki/Serpenoid');
+    assert.deepEqual(record.facts.find(([key])=>key==='G-Power'),['G-Power','310']);
+    assert.match(renderRecord(record,origin),/Early Japanese version/);
+    assert.match(renderRecord(record,origin),/item=toy-1634/);
+});
