@@ -780,8 +780,13 @@ try {
     assert.match(await evaluate("document.querySelector('[aria-label=\"Published list\"] h2').textContent"),/Trade <img src=x/);
     assert.equal(await evaluate("document.querySelectorAll('.shared-reader img[onerror]').length"),0);
     assert.doesNotMatch(await evaluate("document.querySelector('.shared-reader').textContent"),/ALICE PRIVATE|Private fixture note/);
+    await until(()=>evaluate("Boolean(document.querySelector('.snapshot-share-panel textarea'))"),'published list Discord summary');
+    const listDiscordSummary=await evaluate("document.querySelector('.snapshot-share-panel textarea').value");
+    assert.match(listDiscordSummary,/Bakugan Trade list/);assert.ok(listDiscordSummary.endsWith(`${origin}/baku/shared/?id=${shareId}`));
+    assert.ok(listDiscordSummary.length<=1900);assert.doesNotMatch(listDiscordSummary,/ALICE PRIVATE|Private fixture note|<img/);
     await evaluate("(() => {const f=document.querySelector('[aria-label=\"Open shared link\"]');f.elements.link.value='44444444-4444-4444-8444-444444444444';f.requestSubmit()})()");
     await until(()=>evaluate("document.querySelector('#shared-list').textContent.includes('List unavailable')"),'unknown share link recovery');
+    assert.equal(await evaluate("Boolean(document.querySelector('.snapshot-share-panel'))"),false);
     await evaluate('history.back()');await until(()=>evaluate("Boolean(document.querySelector('.shared-entry'))"),'Back restores previous shared snapshot');
     await evaluate('history.forward()');await until(()=>evaluate("document.querySelector('#shared-list').textContent.includes('List unavailable')"),'Forward restores unavailable share');
     await evaluate('history.back()');await until(()=>evaluate("Boolean(document.querySelector('.shared-entry'))"),'Back restores valid snapshot again');
@@ -797,6 +802,7 @@ try {
     await accountButton('revoke-share');await accountButton('confirm-account-dialog');await until(()=>publications.get(shareId).revoked,'share revoked');
     await until(()=>evaluate("!document.querySelector('dialog[open]')"),'revocation dialog closed');
     await navigate(`/baku/shared/?id=${shareId}`);await until(()=>evaluate("document.querySelector('#shared-list').textContent.includes('List unavailable')"),'revoked reader unavailable');
+    assert.equal(await evaluate("Boolean(document.querySelector('.snapshot-share-panel'))"),false);
     passed('owner revocation removes the public snapshot from future reads');
 
     await navigate('/baku/collection/?kind=toy&item=toy-0001');await readyCollection();await until(()=>evaluate("Boolean(document.querySelector('[data-action=open-account]'))"),'account controls');await accountButton('open-account');await readyAccount();
@@ -1110,6 +1116,10 @@ try {
     await call('Emulation.setDeviceMetricsOverride',{width:320,height:800,deviceScaleFactor:1,mobile:true});assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
     await navigate('/baku/deckbuilder/?share='+deckShareId);await until(()=>evaluate("Boolean(document.querySelector('[aria-label=\"Published deck snapshot\"]'))"),'anonymous deck snapshot');
     assert.equal(await evaluate("document.querySelector('[aria-label=\"Published deck snapshot\"] h2').textContent"),deckPublication.view.deck.title);
+    await until(()=>evaluate("Boolean(document.querySelector('.snapshot-share-panel textarea'))"),'published deck Discord summary');
+    const deckDiscordSummary=await evaluate("document.querySelector('.snapshot-share-panel textarea').value");
+    assert.match(deckDiscordSummary,/Bakugan deck/);assert.ok(deckDiscordSummary.endsWith(`${origin}/baku/deckbuilder/?share=${deckShareId}`));
+    assert.ok(deckDiscordSummary.length<=1900);
     assert.equal(await evaluate("Boolean(document.querySelector('.deck-account-panel,form[data-form=create]'))"),false);
     assert.equal(await evaluate("document.querySelector('meta[name=robots]').content"),'noindex,follow');assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
     await call('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
@@ -1121,6 +1131,7 @@ try {
     await until(()=>evaluate("document.querySelector('[aria-label=\"Catalog status\"]').textContent.includes('no saved inventory yet')"),'new account inventory isolated');
     assert.equal(await rawInventory(),guestBefore);
     await navigate('/baku/deckbuilder/?share='+deckShareId);await until(()=>evaluate("document.querySelector('#deckbuilder').textContent.includes('Shared deck is unavailable')"),'revoked deck unavailable');
+    assert.equal(await evaluate("Boolean(document.querySelector('.snapshot-share-panel'))"),false);
     await call('Fetch.disable');intercept=null;
     passed('deck accounts preserve guest data, retry exact mutations, publish only selected snapshots, revoke and isolate account switches at mobile and desktop widths');
 

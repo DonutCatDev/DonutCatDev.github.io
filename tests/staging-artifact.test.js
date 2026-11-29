@@ -45,6 +45,14 @@ test('staging build isolates config, adds noindex headers and banner, and leaves
     assert.match(cards,/\/styles\/bakugan-record\.css/);
     assert.match(await readFile(join(output,'baku/bakugan-archive/index.html'),'utf8'),/\/styles\/bakugan-record\.css/);
     await access(join(output,'scripts/lib/bakugan-record-share.js'));
+    for (const path of ['baku/shared/index.html','baku/deckbuilder/index.html']) {
+        const html=await readFile(join(output,path),'utf8');
+        assert.match(html,/\/styles\/bakugan-snapshot-share\.css/);
+        assert.doesNotMatch(html,/property="og:url"|discord:component-embed/);
+    }
+    await access(join(output,'scripts/lib/bakugan-snapshot-share.js'));
+    assert.match(await readFile(join(output,'baku/collection/scripts/shared.js'),'utf8'),/mountSnapshotShare\(shareSlot, 'list', value\)/);
+    assert.match(await readFile(join(output,'baku/deckbuilder/scripts/shared-deck.js'),'utf8'),/mountSnapshotShare\(shareSlot,'deck',shown/);
     await assert.rejects(access(join(output,'CNAME')));
     await assert.rejects(access(join(output,'sitemap.xml')));
     assert.equal(await readFile(source,'utf8'),before);

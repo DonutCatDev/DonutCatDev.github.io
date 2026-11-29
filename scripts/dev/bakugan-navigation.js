@@ -31,6 +31,7 @@ export async function applyBakuganNavigation(output,apps){
         const oldHeader=headers[0];
         html=html.replace(oldHeader,renderBakuganHeader(app.page)).replace(/<\/head>/i,'  <link rel="stylesheet" href="/styles/bakugan-navigation.css">\n</head>');
         if (['bakugan_card_archive', 'bakugan-archive'].includes(app.page)) html=html.replace(/<\/head>/i,'  <link rel="stylesheet" href="/styles/bakugan-record.css">\n</head>');
+        if (['shared', 'deckbuilder'].includes(app.page)) html=html.replace(/<\/head>/i,'  <link rel="stylesheet" href="/styles/bakugan-snapshot-share.css">\n</head>');
         // The old archive header had a source-specific link. Keep it visible
         // in its attribution footer rather than cluttering the global nav.
         if(oldHeader.includes(wiki)&&!html.includes(wiki)){

@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { buildPages } from './build-pages.js';
+import { publicShareFixtureResponse, LIST_FIXTURE_ID, DECK_FIXTURE_ID } from './public-share-fixtures.js';
 
 const contentTypes = {
     '.css': 'text/css; charset=utf-8',
@@ -32,12 +33,20 @@ function resolveRequest(root, pathname) {
     return null;
 }
 
-export function createPreviewServer(root, { disableOnlineAccounts = false } = {}) {
+export function createPreviewServer(root, { disableOnlineAccounts = false, publicShareFixtures = false } = {}) {
     return createServer((request, response) => {
         let file;
         let url;
         try {
             url = new URL(request.url, 'http://localhost');
+            if (publicShareFixtures) {
+                const fixture = publicShareFixtureResponse(url.pathname, request.method, `http://127.0.0.1:${request.socket.localPort}`);
+                if (fixture) {
+                    response.writeHead(fixture.status, { 'Content-Type': contentTypes['.json'], 'Cache-Control': 'no-store' });
+                    response.end(JSON.stringify(fixture.body));
+                    return;
+                }
+            }
             // Local preview and synthetic browser tests must not use a live
             // production account API just because the built site enables it.
             if (disableOnlineAccounts && url.pathname === '/baku/collection/data/service-config.json') {
@@ -69,10 +78,12 @@ export function createPreviewServer(root, { disableOnlineAccounts = false } = {}
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
     const args = process.argv.slice(2);
-    if (args.length && (args.length !== 1 || args[0] !== '--record-previews')) throw new Error('Expected no arguments or --record-previews.');
-    const root = await buildPages({ recordPreviews: args.includes('--record-previews') });
-    const server = createPreviewServer(root, { disableOnlineAccounts: true });
-    server.listen(Number(process.env.PORT || 8000), '127.0.0.1', () => {
+    if (args.some(arg => !['--record-previews','--share-fixtures'].includes(arg)) || new Set(args).size !== args.length) throw new Error('Expected no arguments, --record-previews, or --share-fixtures.');
+    const publicShareFixtures = args.includes('--share-fixtures');
+    const root = await buildPages({ recordPreviews: args.includes('--record-previews') || publicShareFixtures });
+    const server = createPreviewServer(root, { disableOnlineAccounts: true, publicShareFixtures });
+    server.listen(Number(process.env.PORT || (publicShareFixtures ? 8001 : 8000)), '127.0.0.1', () => {
         console.log(`Local preview: http://127.0.0.1:${server.address().port}`);
+        if (publicShareFixtures) console.log(`Synthetic list: http://127.0.0.1:${server.address().port}/baku/shared/?id=${LIST_FIXTURE_ID}\nSynthetic deck: http://127.0.0.1:${server.address().port}/baku/deckbuilder/?share=${DECK_FIXTURE_ID}`);
     });
 }

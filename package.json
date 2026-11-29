@@ -12,7 +12,8 @@
     "build:sharing-preview": "node scripts/dev/build-pages.js --staging --record-previews",
     "staging:fixtures": "node scripts/dev/staging-fixtures.js",
     "staging:verify": "node scripts/dev/verify-staging.js",
-    "preview": "node scripts/dev/serve.js"
+    "preview": "node scripts/dev/serve.js",
+    "preview:shares": "node scripts/dev/serve.js --share-fixtures"
   },
   "engines": {
     "node": ">=22"
