@@ -4,6 +4,7 @@ playwright-report/
 test-results/
 _site/
 _site-staging/
+_site-sharing-preview/
 .wrangler/
 *.log
 .DS_Store

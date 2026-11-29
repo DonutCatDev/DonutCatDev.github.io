@@ -9,6 +9,7 @@
     "test:browser": "node scripts/dev/smoke-browser.js",
     "build:pages": "node scripts/dev/build-pages.js",
     "build:staging": "node scripts/dev/build-pages.js --staging",
+    "build:sharing-preview": "node scripts/dev/build-pages.js --staging --record-previews",
     "staging:fixtures": "node scripts/dev/staging-fixtures.js",
     "staging:verify": "node scripts/dev/verify-staging.js",
     "preview": "node scripts/dev/serve.js"

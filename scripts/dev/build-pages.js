@@ -5,6 +5,7 @@ import { getStaticApps, validateStaticApp } from './static-apps.js';
 import { checkProductionConfig, prepareStagingArtifact } from './staging-artifact.js';
 import { applyBakuganSocialMetadata } from './bakugan-social.js';
 import { applyBakuganNavigation, emitBakuganHubAlias } from './bakugan-navigation.js';
+import { emitBakuganRecordPreviews } from './bakugan-record-previews.js';
 
 const root = resolve(import.meta.dirname, '..', '..');
 
@@ -12,9 +13,9 @@ const publicFiles = ['404.html', 'CNAME', 'index.html', 'robots.txt', 'sitemap.x
 const publicDirectories = ['content', 'styles'];
 const publicScripts = ['app.js', 'site-config.js', 'features', 'lib'];
 
-export async function buildPages({ target = 'production' } = {}) {
+export async function buildPages({ target = 'production', recordPreviews = false } = {}) {
     if (!['production', 'staging'].includes(target)) throw new Error('Unknown build target.');
-    const directory = target === 'staging' ? '_site-staging' : '_site';
+    const directory = recordPreviews ? '_site-sharing-preview' : target === 'staging' ? '_site-staging' : '_site';
     const output = join(root, directory);
     const apps = getStaticApps();
     for (const app of apps) await validateStaticApp(app);
@@ -40,6 +41,7 @@ export async function buildPages({ target = 'production' } = {}) {
     await applyBakuganNavigation(output, apps);
     await applyBakuganSocialMetadata(output, apps, target);
     await emitBakuganHubAlias(output);
+    if (recordPreviews) await emitBakuganRecordPreviews(output, apps, target);
     await writeFile(join(output, '.nojekyll'), '', 'utf8');
     if (target === 'staging') await prepareStagingArtifact(output);
     return output;
@@ -47,6 +49,6 @@ export async function buildPages({ target = 'production' } = {}) {
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
     const args = process.argv.slice(2);
-    if (args.length && (args.length !== 1 || args[0] !== '--staging')) throw new Error('Expected no arguments or --staging.');
-    console.log(`Built Pages artifact at ${await buildPages({ target: args.length ? 'staging' : 'production' })}`);
+    if (args.some(arg => !['--staging', '--record-previews'].includes(arg)) || new Set(args).size !== args.length) throw new Error('Expected --staging and/or --record-previews.');
+    console.log(`Built Pages artifact at ${await buildPages({ target: args.includes('--staging') ? 'staging' : 'production', recordPreviews: args.includes('--record-previews') })}`);
 }

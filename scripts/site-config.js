@@ -93,6 +93,7 @@ export const sections = {
     baku: {
         route: '/baku',
         landingRoute: '/bakugan',
+        recordRoutes: { card: 'card', toy: 'toy' },
         label: 'Baku',
         title: 'Bakugan Hub',
         description: "Explore Bakugan cards and toys, manage your collection, and build decks across G1 and G2.",

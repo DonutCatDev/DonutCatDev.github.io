@@ -68,7 +68,9 @@ export function createPreviewServer(root, { disableOnlineAccounts = false } = {}
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-    const root = await buildPages();
+    const args = process.argv.slice(2);
+    if (args.length && (args.length !== 1 || args[0] !== '--record-previews')) throw new Error('Expected no arguments or --record-previews.');
+    const root = await buildPages({ recordPreviews: args.includes('--record-previews') });
     const server = createPreviewServer(root, { disableOnlineAccounts: true });
     server.listen(Number(process.env.PORT || 8000), '127.0.0.1', () => {
         console.log(`Local preview: http://127.0.0.1:${server.address().port}`);
