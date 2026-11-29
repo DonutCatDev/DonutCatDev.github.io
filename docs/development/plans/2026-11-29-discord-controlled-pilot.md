@@ -33,6 +33,26 @@ npm.cmd run discord:register -- --apply
 
 For operator deployment (only when authorized), set `WRANGLER_SEND_METRICS=false` and `WRANGLER_LOG_PATH` to the ignored `_discord-bot` directory's local log path. Run the pinned Wrangler executable from the services local tools with `--config _discord-bot/wrangler.pilot.json` (begin with `deploy --dry-run --outdir _discord-bot/pilot-dry-run`). Do not use the account service deployment commands for this Worker.
 
-## Rollback and later dual installation
+## Dual installation rollout (owner-approved)
 
-Remove/restrict the pilot command or remove the bot from the test server if it is not working. Disable the dedicated interaction endpoint or Worker route if needed; do not revoke account sign-in, touch the account Workers, or alter the static website. For later dual installation use the existing generated global dual payload and an explicit approved configuration change; the current registration helper intentionally cannot publish global commands. A regular `/baku` pilot needs no bot token in Worker runtime and no signed-in DonutCat account. Keep private collection APIs outside bot functionality.
+The owner subsequently asked to enable installations. The same Worker and endpoint now run in `dual` mode, deployed version `5b7f2521-04cc-4427-8c40-797867d4a054` (3 ms startup reported by Cloudflare). The original 7,220-record bundle is unchanged. A native Workers rate-limit binding allows approximately 90 authorized command/autocomplete callbacks per invoking user per minute, per Cloudflare location; signed endpoint PING is exempt. No additional database or storage service is provisioned. The configured dry run and hosted unsigned rejection probe passed, as did local workerd signed PING, catalog commands, both installation contexts, and a native rate-binding test. Startup time is not a measurement of hosted per-request CPU.
+
+From the repository root in the same VS Code PowerShell terminal:
+
+```powershell
+npm.cmd run discord:configure-dual
+npm.cmd run discord:register-dual
+npm.cmd run discord:register-dual -- --apply
+```
+
+The first command preserves the prepared catalog and writes the ignored `_discord-bot/wrangler.dual.json`, leaving `wrangler.pilot.json` available. The second previews the global command, installation defaults and links without using credentials. The third uses a hidden local bot token prompt; it verifies the app, public key and endpoint, preserves existing server settings, enables commands-only personal installation, and upserts only global `/baku` with both install types and all three contexts. It retains the guild pilot command and unrelated commands. An existing differing global command requires explicit `--replace`. A successful run produces `_discord-bot/dual-install-receipt.json` containing only non-secret verification details. Actual Discord-side registration requires the owner-held token and is not verified by the Worker deployment alone.
+
+- [Install on a server](https://discord.com/oauth2/authorize?client_id=1576733588181880832&scope=bot%20applications.commands&permissions=0&integration_type=0): a server manager installs once; permitted members can invoke commands without individually installing.
+- [Install for yourself](https://discord.com/oauth2/authorize?client_id=1576733588181880832&scope=applications.commands&integration_type=1): an optional personal install, usable in DMs and other permitted contexts. A server that restricts public external-app messages receives private replies.
+- If registration reports `publicBot: false`, the owner must enable Public Bot in Discord Developer Portal > Bot before other server managers can install. If Discord rejects the installation-settings API update, enable Guild Install and User Install in the Installation page, choose the Discord-provided link, and configure `bot` + `applications.commands` for Guild Install (zero extra bot permissions) and `applications.commands` for User Install; then retry registration.
+
+See [Discord application settings](https://docs.discord.com/developers/resources/application), [application command contexts](https://docs.discord.com/developers/interactions/application-commands) and [Workers rate limits](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/). Test the global command from a new server with a member who has not personally installed; separately test the user-only command in a DM and in a server without the bot. Retain the pilot command through propagation and acceptance. Record actual client rendering and hosted resource usage when available.
+
+## Rollback
+
+If broader installation fails, remove/restrict the global command and disable User Install in the new app, then roll back the dedicated Worker to pilot mode/version. The existing pilot guild command was not removed. Disable the dedicated endpoint or Worker route only if necessary; do not revoke account sign-in, touch the account Workers, or alter the static website. No bot token in Worker runtime or signed-in DonutCat account is required. Keep private collection APIs outside bot functionality.

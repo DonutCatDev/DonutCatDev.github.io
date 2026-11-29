@@ -7,7 +7,9 @@ import { buildDiscordBot } from './build-discord-bot.js';
 
 if (!process.env.BAKUGAN_MINIFLARE_MODULE) throw new Error('Set BAKUGAN_MINIFLARE_MODULE to an installed Miniflare module.');
 const { Miniflare, Response: RuntimeResponse } = await import(pathToFileURL(resolve(process.env.BAKUGAN_MINIFLARE_MODULE)).href);
-const { output } = await buildDiscordBot();
+const prepared = process.argv.includes('--prepared-dual');
+// Preserve the deployed catalog when verifying an installation-only change.
+const output = prepared ? resolve('_discord-bot') : (await buildDiscordBot()).output;
 const pair = await crypto.subtle.generateKey('Ed25519', true, ['sign','verify']);
 const app = '111111111111111111', guild = '222222222222222222', user = '333333333333333333';
 const publicKey = Buffer.from(await crypto.subtle.exportKey('raw', pair.publicKey)).toString('hex');
@@ -41,4 +43,16 @@ try {
     const dm = { ...personal, context: 2, guild_id: undefined, member: undefined, user: { id: user } };
     assert.equal((await (await request(dm)).json()).data.embeds[0].url, 'https://baku-stage.donutcat.org/baku/card/wiki-279824/');
     console.log('Local workerd optional personal-install context and external-app private fallback passed.');
+    if (prepared) {
+        await mf.setOptions({ ...options, bindings: { ...bindings, DISCORD_INSTALL_MODE: 'dual' }, ratelimits: { RATE_DISCORD: { namespace_id: '1576733588', simple: { limit: 2, period: 60 } } } });
+        assert.equal((await (await request({ type: 1 })).json()).type, 1);
+        assert.equal((await (await request(invocation(2, 'help', []))).json()).type, 4);
+        assert.equal((await (await request(dm)).json()).data.embeds[0].url, 'https://baku-stage.donutcat.org/baku/card/wiki-279824/');
+        const limited = await (await request(invocation(2, 'help', []))).json();
+        assert.equal(limited.data.flags, 64);
+        assert.match(limited.data.content, /Too many lookups/);
+        assert.deepEqual((await (await request(invocation(4, 'card', [{ type: 3, name: 'record', value: 'Dragonoid', focused: true }]))).json()).data.choices, []);
+        assert.equal((await (await request({ type: 1 })).json()).type, 1);
+        console.log('Local workerd native rate-limit binding passed for both installation contexts; PING remains available.');
+    }
 } finally { await mf.dispose(); }

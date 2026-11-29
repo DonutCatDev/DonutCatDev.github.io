@@ -6,7 +6,7 @@ import { commandDefinitions } from '../../discord-bot/commands.js';
 import { readPilotConfig, validatePilotConfig } from './discord-pilot-config.js';
 
 const API = 'https://discord.com/api/v10';
-const commandShape = command => ({ type: command.type ?? 1, name: command.name, description: command.description, options: (command.options || []).map(optionShape) });
+export const commandShape = command => ({ type: command.type ?? 1, name: command.name, description: command.description, options: (command.options || []).map(optionShape) });
 function optionShape(option) {
     return { type: option.type, name: option.name, description: option.description, required: option.required ?? false, autocomplete: option.autocomplete ?? false,
         ...(option.max_length === undefined ? {} : { max_length: option.max_length }), options: (option.options || []).map(optionShape) };
@@ -20,16 +20,8 @@ export function registrationPlan(config) {
 export async function registerPilot(config, { token, apply = false, replace = false, fetchImpl = fetch } = {}) {
     const { path, command } = registrationPlan(config);
     if (!apply) return { status: 'dry-run', path, command };
-    if (typeof token !== 'string' || !token || /\s/.test(token) || token.length > 200) throw new Error('Provide the new bot token only in the local process environment.');
-    const call = async (route, method = 'GET', body) => {
-        let response;
-        try { response = await fetchImpl(API + route, { method, redirect: 'error', signal: AbortSignal.timeout(15000), headers: { Authorization: `Bot ${token}`, 'Content-Type': 'application/json', 'User-Agent': 'DiscordBot (https://donutcat.org, 1.0)' }, ...(body ? { body: JSON.stringify(body) } : {}) }); }
-        catch { throw new Error('Discord API request failed (network or timeout).'); }
-        if (!response.ok) throw new Error(`Discord API returned HTTP ${response.status}. No response body or token logged.`);
-        try { return await response.json(); } catch { throw new Error('Unexpected Discord API response.'); }
-    };
-    const identity = await call('/applications/@me');
-    if (identity?.id !== config.vars.DISCORD_APPLICATION_ID || String(identity?.verify_key || '').toLowerCase() !== config.vars.DISCORD_PUBLIC_KEY.toLowerCase()) throw new Error('Bot token belongs to a different application or verification key. No commands changed.');
+    const call = createDiscordApi(token, fetchImpl);
+    const identity = await verifiedApplication(call, config);
     const current = await call(path);
     if (!Array.isArray(current)) throw new Error('Unexpected Discord command list.');
     const matches = current.filter(row => row?.name === command.name && (row.type ?? 1) === command.type);
@@ -39,11 +31,28 @@ export async function registerPilot(config, { token, apply = false, replace = fa
     // POST upserts this one named command only. Never use bulk overwrite or
     // any global registration path in a controlled guild pilot.
     const result = await call(path, 'POST', command);
-    if (result?.name !== 'baku' || result.application_id !== config.vars.DISCORD_APPLICATION_ID || result.guild_id !== config.vars.DISCORD_TEST_GUILD_ID || JSON.stringify(commandShape(result)) !== JSON.stringify(commandShape(command))) throw new Error('Discord accepted the request but the returned command could not be verified. Check the test server before retrying.');
+    if (result?.name !== 'baku' || result.application_id !== identity.id || result.guild_id !== config.vars.DISCORD_TEST_GUILD_ID || JSON.stringify(commandShape(result)) !== JSON.stringify(commandShape(command))) throw new Error('Discord accepted the request but the returned command could not be verified. Check the test server before retrying.');
     return { status: matches.length ? 'updated' : 'created', id: result.id };
 }
 
-async function readTokenFromTerminal() {
+export function createDiscordApi(token, fetchImpl = fetch) {
+    if (typeof token !== 'string' || !token || /\s/.test(token) || token.length > 200) throw new Error('Provide the new bot token only in the local process environment.');
+    return async (route, method = 'GET', body) => {
+        let response;
+        try { response = await fetchImpl(API + route, { method, redirect: 'error', signal: AbortSignal.timeout(15000), headers: { Authorization: `Bot ${token}`, 'Content-Type': 'application/json', 'User-Agent': 'DiscordBot (https://donutcat.org, 1.0)' }, ...(body ? { body: JSON.stringify(body) } : {}) }); }
+        catch { throw new Error('Discord API request failed (network or timeout).'); }
+        if (!response.ok) throw new Error(`Discord API returned HTTP ${response.status}. No response body or token logged.`);
+        try { return await response.json(); } catch { throw new Error('Unexpected Discord API response.'); }
+    };
+}
+
+export async function verifiedApplication(call, config) {
+    const identity = await call('/applications/@me');
+    if (identity?.id !== config.vars.DISCORD_APPLICATION_ID || String(identity?.verify_key || '').toLowerCase() !== config.vars.DISCORD_PUBLIC_KEY.toLowerCase()) throw new Error('Bot token belongs to a different application or verification key. No commands changed.');
+    return identity;
+}
+
+export async function readTokenFromTerminal() {
     if (!process.stdin.isTTY) throw new Error('Set BAKUGAN_DISCORD_BOT_TOKEN in a local terminal process, or run this command interactively. Never put a token in chat or command arguments.');
     // Keep terminal input off the screen. The token is held in this process
     // only, not in a file, history, configuration, or command-line argument.

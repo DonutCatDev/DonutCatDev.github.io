@@ -19,7 +19,9 @@
     "discord:runtime": "node scripts/dev/check-discord-runtime.js",
     "discord:configure": "node scripts/dev/discord-pilot-config.js",
     "discord:register": "node scripts/dev/discord-register-pilot.js",
-    "discord:probe": "node scripts/dev/discord-probe-pilot.js"
+    "discord:probe": "node scripts/dev/discord-probe-pilot.js",
+    "discord:configure-dual": "node scripts/dev/discord-dual-config.js",
+    "discord:register-dual": "node scripts/dev/discord-register-dual.js"
   },
   "engines": {
     "node": ">=22"

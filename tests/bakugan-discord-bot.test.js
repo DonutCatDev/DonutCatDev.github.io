@@ -118,4 +118,12 @@ test('signed HTTP interactions authenticate before processing, acknowledge PING 
     assert.equal((await suggestions.json()).type, 8);
     assert.equal((await handleRequest(new Request('https://local.example/interactions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: 'x'.repeat(70000) }), env, lookup, now)).status, 413);
     assert.equal((await handleRequest(new Request('https://local.example/interactions'), env, lookup, now)).status, 405);
+    const rates=[];
+    const rateEnv={...env, RATE_DISCORD:{limit:async entry=>{rates.push(entry.key);return {success:false};}}};
+    const busy=await handleRequest(await signed(input),rateEnv,lookup,now);
+    assert.equal((await busy.json()).data.flags,64);assert.deepEqual(rates,[`discord:${USER}`]);
+    const blockedAutocomplete=await handleRequest(await signed(guildInteraction(4, command('card', [record('drag','record',true)]))),rateEnv,lookup,now);
+    assert.deepEqual((await blockedAutocomplete.json()).data.choices,[]);
+    await handleRequest(await signed(ping),rateEnv,lookup,now);
+    assert.equal(rates.length,2);
 });

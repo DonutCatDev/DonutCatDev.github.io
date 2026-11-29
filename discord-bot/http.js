@@ -87,6 +87,12 @@ export async function handleRequest(request, env, lookup, now = Date.now()) {
     if (![2, 4].includes(interaction.type)) return json({ error: 'Unsupported interaction' }, 400);
     const policy = installationPolicy(interaction, config);
     if (!policy.allowed) return json(interaction.type === 4 ? autocompleteResponse([]) : messageResponse('This Bakugan app is not available in this installation yet.', { privateReply: true }));
+    if (env.RATE_DISCORD?.limit) {
+        const invoker = interaction.context === 0 ? interaction.member?.user?.id : interaction.user?.id;
+        let allowed = false;
+        try { if (snowflake(invoker)) allowed = (await env.RATE_DISCORD.limit({ key: `discord:${invoker}` })).success === true; } catch { /* Keep responses bounded if the limiter is unavailable. */ }
+        if (!allowed) return json(interaction.type === 4 ? autocompleteResponse([]) : messageResponse('Too many lookups or the lookup service is busy. Try again in a minute.', { privateReply: true }));
+    }
     // Read-only synchronous replies. No bot token, outbound REST requests,
     // account DB, message archive, or interaction token storage is needed.
     return json(handleInteraction(interaction, lookup, { origin: config.origin, forcePrivate: policy.forcePrivate, canEmbed: bit(interaction.app_permissions, EMBED_LINKS) }));
