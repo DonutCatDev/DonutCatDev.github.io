@@ -1,6 +1,6 @@
 # Discord installation and bot architecture comparison
 
-**Status (2026-11-29): research and recommendation, not a provisioning decision.** The owner wants server-level access without requiring each member to opt in. The existing OAuth sign-in application, GitHub Pages record previews, and published snapshot copy controls are independent and should remain unchanged.
+**Status (2026-11-29): owner accepted server-first HTTP bot with optional personal install.** See the [local pilot implementation](2026-11-29-discord-http-bot-pilot.md); this comparison did not authorize remote provisioning. The existing OAuth sign-in application, GitHub Pages record previews, and published snapshot copy controls remain independent.
 
 ## Correct the distinction
 

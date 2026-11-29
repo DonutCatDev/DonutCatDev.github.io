@@ -13,7 +13,10 @@
     "staging:fixtures": "node scripts/dev/staging-fixtures.js",
     "staging:verify": "node scripts/dev/verify-staging.js",
     "preview": "node scripts/dev/serve.js",
-    "preview:shares": "node scripts/dev/serve.js --share-fixtures"
+    "preview:shares": "node scripts/dev/serve.js --share-fixtures",
+    "discord:build": "node scripts/dev/build-discord-bot.js",
+    "discord:demo": "node scripts/dev/discord-demo.js",
+    "discord:runtime": "node scripts/dev/check-discord-runtime.js"
   },
   "engines": {
     "node": ">=22"
