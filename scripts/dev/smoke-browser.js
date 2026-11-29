@@ -553,7 +553,7 @@ try {
     passed('canonical static share route is noindex and safely disabled before service configuration');
 
     const alice = '11111111-1111-4111-8111-111111111111', bob = '22222222-2222-4222-8222-222222222222', shareId = '33333333-3333-4333-8333-333333333333';
-    let signedIn = alice, loseReceipt = true, losePublicationReceipt = true, writes = [], publicationWrites = [], publications = new Map(), sessionCalls = 0, holdNextSession = false, releaseSession = null, sessionUnavailable = false;
+    let signedIn = alice, loseReceipt = true, losePublicationReceipt = true, writes = [], publicationWrites = [], publications = new Map(), sessionCalls = 0, holdNextSession = false, releaseSession = null, sessionUnavailable = false, deletionRequests = 0;
     const heads = new Map([[alice,{revision:0,inventory:null}], [bob,{revision:1,inventory:{schemaVersion:2,revision:0,items:[{kind:'toy',id:'toy-b-private',key:'toy:toy-b-private',snapshot:{name:'BOB ONLY FIXTURE'},owned:1,wanted:0,offered:0,notes:'BOB PRIVATE NOTE'}],binders:[]}}]]);
     const receipts = new Map(), scopeEntries = (doc, scope) => {
         const byKey = new Map(doc.items.map(item => [item.key,item]));
@@ -576,6 +576,9 @@ try {
         if(asserted!==signedIn)return respond({error:'ACCOUNT_CHANGED'},409);
         const head=heads.get(signedIn), body=request.postData?JSON.parse(request.postData):null;
         if(path==='/v1/inventory'&&request.method==='GET')return respond(head);
+        if(path==='/v1/account/delete'&&request.method==='POST'){
+            deletionRequests++;assert.deepEqual(body,{confirmation:'DELETE'});heads.delete(signedIn);signedIn=null;return respond({signedIn:false});
+        }
         if(path==='/v1/inventory'&&request.method==='POST'){
             writes.push({account:signedIn,...structuredClone(body)});
             const prior=receipts.get(signedIn);if(prior?.id===body.mutationId)return respond({status:'replayed',revision:head.revision});
@@ -753,6 +756,17 @@ try {
     assert.equal(await evaluate("[...document.querySelectorAll('textarea')].some(t=>t.value==='ALICE PRIVATE ONLY')"),false);
     await accountButton('sign-out');await until(()=>evaluate("document.querySelector('.collection-account-panel').textContent.includes('Sign in with Discord')"),'signed out');
     passed('account switching and stale-session mutation assertions clear the prior private workspace without altering guest data');
+    signedIn=bob;await navigate('/baku/collection/');await until(()=>evaluate("Boolean(document.querySelector('[data-action=export-saved-account]:not([disabled])'))"),'saved inventory backup available');
+    await evaluate("(() => {const original=URL.createObjectURL; URL.createObjectURL=blob=>{window.testBackup=blob.text();return original.call(URL,blob)};const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(!this.download)click.call(this)}})()");
+    await accountButton('export-saved-account');await until(()=>evaluate("Boolean(window.testBackup)"),'saved inventory download');
+    assert.deepEqual(JSON.parse(await evaluate('window.testBackup')),heads.get(bob).inventory);
+    await accountButton('delete-account');await until(()=>evaluate("Boolean(document.querySelector('dialog[open] input'))"),'delete confirmation');
+    await accountButton('confirm-account-dialog');assert.equal(deletionRequests,0);
+    await accountButton('close-account-dialog');assert.equal(deletionRequests,0);
+    await accountButton('delete-account');await evaluate("document.querySelector('dialog[open] input').value='DELETE'");await accountButton('confirm-account-dialog');
+    await until(()=>evaluate("document.querySelector('.collection-account-panel').textContent.includes('Online account deleted')"),'account deletion receipt');
+    assert.equal(deletionRequests,1);assert.equal(heads.has(bob),false);assert.equal(JSON.stringify(heads.get(alice)),savedAlice);assert.equal(await rawInventory(),guestBefore);
+    passed('saved inventory backup is private and import-compatible; explicit account deletion leaves guest data and the other account intact');
     await call('Fetch.disable');intercept=null;
 
     // Deckbuilder uses the actual pinned catalogs and the same isolated guest
@@ -983,6 +997,9 @@ try {
     const waitDeckAccountButton=action=>until(()=>evaluate(`Boolean(document.querySelector('.deck-account-panel [data-action=${JSON.stringify(action)}]:not([disabled])'))`),'deck account '+action);
     await navigate('/baku/deckbuilder/');await waitDeckAccountButton('account-open');assert.equal(deckWrites.length,0);
     assert.equal(inventoryReads,0);
+    await waitDeckAccountButton('account-export-saved');await evaluate("(() => {const original=URL.createObjectURL;URL.createObjectURL=blob=>{window.testDeckBackup=blob.text();return original.call(URL,blob)};const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(!this.download)click.call(this)}})()");
+    await deckAccountButton('account-export-saved');await until(()=>evaluate("Boolean(window.testDeckBackup)"),'saved deck backup');
+    assert.deepEqual(JSON.parse(await evaluate('window.testDeckBackup')),deckHead.library??{schemaVersion:1,revision:0,activeId:null,decks:[]});
     await deckAccountButton('account-open');await waitDeckAccountButton('account-copy');
     await deckAccountButton('account-copy');await waitDeckAccountButton('account-confirm');await deckAccountButton('account-confirm');
     await waitDeckAccountButton('account-sync');assert.equal(deckWrites.length,0);assert.deepEqual(await savedLibrary(),deckGuestBefore);

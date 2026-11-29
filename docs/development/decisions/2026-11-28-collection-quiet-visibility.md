@@ -6,4 +6,4 @@ Release `2026-11-28-account.11` retains the already verified, previously visible
 
 The tradeoff is that an already displayed account snapshot remains visible during a routine foreground verification until the service reports a mismatch or a failure, rather than momentarily blanking on every return. Explicit session-change notifications continue to fail closed before verification completes. Browser regressions hold the foreground session response open after an actual second-tab transition and verify that the private editor and account panel remain unchanged, and separately hold an explicit account-change response to verify that the private workspace is immediately hidden. A failed session verification also hides the private editor until successful revalidation.
 
-No database or Worker changes are required. Owner retesting of the staged frontend is the next confirmation of the reported blink.
+No database or Worker changes are required. The owner subsequently confirmed that the issue appears resolved during their staging retest.
