@@ -117,15 +117,26 @@ try {
     const cardTheme = await archiveTheme();
     const sharedStyles = await (await fetch(`${origin}/styles/bakugan-archive.css`)).text();
     assert.equal(sharedStyles, await (await fetch(`${origin}/baku/bakugan_card_archive/styles/main.css`)).text());
-    await navigate('/baku');
-    await evaluate("document.querySelector('.project-grid a[href=\"/baku/bakugan-archive\"]').click()");
+    await navigate('/');
+    await evaluate("document.querySelector('nav a[href=\"/baku/\"]').click()");
+    await until(()=>evaluate("location.pathname==='/baku/'&&Boolean(document.querySelector('.hub-grid'))"),'main nav loads standalone Bakugan hub');
+    assert.equal(await evaluate("document.querySelectorAll('.hub-tool').length"),4);
+    assert.equal(await evaluate("getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()"),'#040b1b');
+    assert.equal(await evaluate("document.querySelector('meta[property=\"og:image\"]').content"),'https://donutcat.org/content/bakugan-social/hub.png');
+    assert.equal(await evaluate("Boolean(document.querySelector('#app'))"),false);
+    const hubOutput=join(import.meta.dirname,'..','..','test-results');await mkdir(hubOutput,{recursive:true});
+    const hubDesktop=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});await writeFile(join(hubOutput,'bakugan-hub-desktop.png'),Buffer.from(hubDesktop.data,'base64'));
+    await call('Emulation.setDeviceMetricsOverride',{width:320,height:800,deviceScaleFactor:1,mobile:true});assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
+    const hubMobile=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});await writeFile(join(hubOutput,'bakugan-hub-mobile.png'),Buffer.from(hubMobile.data,'base64'));
+    await call('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
+    await evaluate("document.querySelector('.hub-grid a[href=\"/baku/bakugan-archive/\"]').click()");
     await readyCatalog();
     assert.equal(await evaluate('location.pathname'), '/baku/bakugan-archive/');
     assert.equal(await evaluate("document.querySelectorAll('.toy-tile').length"), 12);
     assert.equal(await evaluate("document.querySelector('meta[name=robots]').content"), 'noindex,follow');
     assert.equal(await evaluate("document.querySelector('h1').textContent"), 'Bakugan Toy Archive');
     await evaluate('history.back()');
-    await until(() => evaluate("location.pathname === '/baku' && document.querySelector('h1')?.textContent === 'Bakugan resources'"), 'Back restores hub');
+    await until(() => evaluate("location.pathname === '/baku/' && document.querySelector('.hub-grid')"), 'Back restores standalone hub');
     await evaluate('history.forward()'); await readyCatalog();
     assert.equal(await evaluate("document.querySelectorAll('script[src$=\"bootstrap.js\"]').length"), 1);
     passed('hub navigation loads standalone pilot and metadata');
@@ -345,11 +356,11 @@ try {
     passed('three mount/cleanup cycles leave no reacting listeners or content');
 
     // Synthetic legacy collection in this isolated browser profile only.
-    await navigate('/baku');
+    await navigate('/baku/');
     const legacyKey = 'bakugan-card-archive.collection.v1', sharedKey = 'bakugan-suite.inventory.v2';
     const legacy = JSON.stringify({ schemaVersion: 1, items: { 'wiki-279791': { quantity: 5, name: 'Aquos Hydorous Ultra' }, 'wiki-99999999': { quantity: 2, name: 'Unmatched fixture' } } });
     await evaluate(`localStorage.setItem(${JSON.stringify(legacyKey)}, ${JSON.stringify(legacy)}); localStorage.removeItem(${JSON.stringify(sharedKey)})`);
-    await evaluate("document.querySelector('.project-grid a[href=\"/baku/collection\"]').click()"); await readyCollection();
+    await evaluate("document.querySelector('.hub-grid a[href=\"/baku/collection/\"]').click()"); await readyCollection();
     assert.equal(await evaluate('location.pathname'), '/baku/collection/');
     assert.equal(await evaluate("document.querySelector('h1').textContent"), 'Bakugan Collection Manager');
     assert.equal(await evaluate("document.querySelector('meta[name=robots]').content"), 'noindex,follow');
@@ -775,7 +786,7 @@ try {
 
     // Deckbuilder uses the actual pinned catalogs and the same isolated guest
     // inventory. The saved library is synthetic and exists only in this profile.
-    await navigate('/baku');await evaluate("document.querySelector('.project-grid a[href=\"/baku/deckbuilder\"]').click()");
+    await navigate('/baku/');await evaluate("document.querySelector('.hub-grid a[href=\"/baku/deckbuilder/\"]').click()");
     await until(()=>evaluate("location.pathname==='/baku/deckbuilder/' && document.querySelector('[aria-label=\"Catalog status\"]')?.textContent.includes('1,620 toy variants')"),'deckbuilder catalog loaded');
     assert.equal(await evaluate("document.querySelector('h1').textContent"),'Bakugan Deckbuilder');assert.equal(await evaluate("document.querySelector('meta[name=robots]').content"),'noindex,follow');
     const deckKey='bakugan-suite.decks.v1';const savedLibrary=()=>evaluate(`JSON.parse(localStorage.getItem(${JSON.stringify(deckKey)}))`);

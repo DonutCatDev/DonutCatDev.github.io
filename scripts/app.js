@@ -69,6 +69,7 @@ class Router {
         if (target.origin !== window.location.origin) {
             return;
         }
+        if (getRouteDetails(getCanonicalPath(normalizePath(target.pathname), pathAliases))?.standalone) return;
         event.preventDefault();
         this.navigate(`${target.pathname}${target.search}`);
     }
@@ -94,6 +95,12 @@ class Router {
             window.history.replaceState({}, '', `${canonicalPath}${window.location.search}`);
         }
         const route = getRouteDetails(canonicalPath);
+        // Legacy hash/404 handoffs can reach the SPA with a standalone route.
+        // Load its real document rather than a duplicate generic section.
+        if (route?.standalone) {
+            window.location.replace(`${route.path}/${window.location.search}${window.location.hash}`);
+            return;
+        }
         document.body.classList.toggle('home-page-bg', canonicalPath === '/');
         this.app.replaceChildren();
         if (!route) {
@@ -132,6 +139,7 @@ class Router {
     populateNavigation() {
         Object.entries(sections).forEach(([sectionKey, section]) => {
             const dropdown = document.getElementById(section.dropdownId);
+            if (!dropdown) return;
             dropdown.replaceChildren();
             Object.entries(section.subpages).forEach(([subpageKey, subpage]) => {
                 const item = document.createElement('li');

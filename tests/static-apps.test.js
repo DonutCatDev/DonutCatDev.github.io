@@ -15,8 +15,8 @@ import { toyRecords } from '../vendor/bakugan_collection/public/scripts/lib/cata
 
 test('each standalone route has exactly one artifact contract', () => {
     const apps = getStaticApps({});
-    const paths = Object.values(sections).flatMap((section) => Object.entries(section.subpages)
-        .filter(([, page]) => page.type === 'static').map(([key]) => `${section.route}/${key}/`));
+    const paths = Object.values(sections).flatMap((section) => [...(section.type === 'static' ? [`${section.route}/`] : []), ...Object.entries(section.subpages)
+        .filter(([, page]) => page.type === 'static').map(([key]) => `${section.route}/${key}/`)]);
     assert.deepEqual(apps.map((app) => app.path).sort(), paths.sort());
     assert.equal(new Set(apps.map((app) => app.path)).size, apps.length);
 });

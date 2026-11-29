@@ -92,10 +92,9 @@ export const sections = {
     baku: {
         route: '/baku',
         label: 'Baku',
-        title: 'Bakugan resources',
-        description: "DonutCat's Bakugan card and physical toy research tools, collection management and references.",
-        templateId: 'baku-page',
-        dropdownId: 'baku-dropdown',
+        title: 'Bakugan Hub',
+        description: "Explore Bakugan cards and toys, manage your collection, and build decks across G1 and G2.",
+        type: 'static',
         subpages: {
             'bakugan-archive': {
                 title: 'Bakugan Toy Archive',
@@ -164,7 +163,8 @@ export function getRouteDetails(pathname) {
             description: section.description,
             sectionKey,
             subpageKey: null,
-            subpage: null
+            subpage: null,
+            standalone: section.type === 'static'
         };
     }
 
@@ -182,6 +182,7 @@ export function getRouteDetails(pathname) {
         indexable: subpage.indexable !== false,
         sectionKey,
         subpageKey,
-        subpage
+        subpage,
+        standalone: subpage.type === 'static'
     };
 }

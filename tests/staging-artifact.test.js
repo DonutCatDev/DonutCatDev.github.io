@@ -24,9 +24,12 @@ test('staging build isolates config, adds noindex headers and banner, and leaves
     assert.deepEqual(JSON.parse(await readFile(join(output,'baku/collection/data/service-config.json'),'utf8')),{schemaVersion:1,apiOrigin:STAGING_API});
     assert.match(await readFile(join(output,'_headers'),'utf8'),/X-Robots-Tag: noindex, nofollow/);
     assert.match(await readFile(join(output,'robots.txt'),'utf8'),/Disallow: \//);
-    for (const path of ['index.html','baku/bakugan_card_archive/index.html','baku/bakugan-archive/index.html','baku/collection/index.html','baku/deckbuilder/index.html','baku/shared/index.html']) {
+    for (const path of ['index.html','baku/index.html','baku/bakugan_card_archive/index.html','baku/bakugan-archive/index.html','baku/collection/index.html','baku/deckbuilder/index.html','baku/shared/index.html']) {
         assert.match(await readFile(join(output,path),'utf8'),/Bakugan staging/);
     }
+    const hub=await readFile(join(output,'baku/index.html'),'utf8');
+    assert.match(hub,/https:\/\/baku-stage\.donutcat\.org\/content\/bakugan-social\/hub\.png/);
+    assert.match(hub,/discord:component-embed/);
     await assert.rejects(access(join(output,'CNAME')));
     await assert.rejects(access(join(output,'sitemap.xml')));
     assert.equal(await readFile(source,'utf8'),before);

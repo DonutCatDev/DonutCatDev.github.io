@@ -7,6 +7,7 @@ import { validateCardLinks, validateCatalog } from '../../vendor/bakugan_toy_arc
 const root = resolve(import.meta.dirname, '..', '..');
 // Route names come from site-config; this manifest declares source/output contracts only.
 const manifest = [
+    { section: 'baku', page: null, directory: 'bakugan-hub', required: ['index.html', 'styles.css'] },
     { section: 'baku', page: 'bakugan_card_archive', directory: 'vendor/bakugan_card_archive/public', override: 'BAKUGAN_ARCHIVE_PUBLIC', required: ['index.html', 'data/cards.json', 'scripts/app.js', 'styles/main.css'] },
     { section: 'baku', page: 'bakugan-archive', directory: 'vendor/bakugan_toy_archive/public', release: 'vendor/bakugan_toy_archive/release.json', contract: 'toy-catalog', required: ['index.html', 'data/toys.json', 'scripts/app.js'] },
     { section: 'baku', page: 'collection', directory: 'vendor/bakugan_collection/public', release: 'vendor/bakugan_collection/release.json', contract: 'collection-app', required: ['index.html', 'scripts/app.js', 'scripts/lib/inventory.js', 'scripts/lib/service-api.js', 'scripts/lib/archive-account.js', 'data/service-config.json', 'shared/index.html', 'help/index.html', 'styles/main.css'], separateDirectories: ['shared', 'help'] },
@@ -20,11 +21,11 @@ const manifest = [
 export function getStaticApps(environment = process.env) {
     return manifest.map((entry) => {
         const section = sections[entry.section];
-        const page = section?.subpages[entry.page];
+        const page = entry.page === null ? section : section?.subpages[entry.page];
         if (page?.type !== 'static') throw new Error(`Missing static route for ${entry.page}.`);
         return {
             ...entry,
-            path: `${section.route}/${entry.page}/`,
+            path: entry.page === null ? `${section.route}/` : `${section.route}/${entry.page}/`,
             source: entry.override && environment[entry.override] ? resolve(environment[entry.override]) : join(root, entry.directory),
             release: entry.release ? join(root, entry.release) : null
         };

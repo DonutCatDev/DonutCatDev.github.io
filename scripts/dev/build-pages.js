@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { getStaticApps, validateStaticApp } from './static-apps.js';
 import { checkProductionConfig, prepareStagingArtifact } from './staging-artifact.js';
+import { applyBakuganSocialMetadata } from './bakugan-social.js';
 
 const root = resolve(import.meta.dirname, '..', '..');
 
@@ -35,6 +36,7 @@ export async function buildPages({ target = 'production' } = {}) {
         const separate = new Set((app.separateDirectories || []).map(directory => join(app.source, directory)));
         await cp(app.source, destination, { recursive: true, filter: source => !separate.has(source) });
     }
+    await applyBakuganSocialMetadata(output, apps, target);
     await writeFile(join(output, '.nojekyll'), '', 'utf8');
     if (target === 'staging') await prepareStagingArtifact(output);
     return output;

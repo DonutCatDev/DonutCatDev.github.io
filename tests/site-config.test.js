@@ -25,9 +25,9 @@ test('the sitemap includes every indexable canonical route and omits the pilot',
     const sitemap = await readFile(new URL('../sitemap.xml', import.meta.url), 'utf8');
     const expected = ['/'];
     for (const [sectionKey, section] of Object.entries(sections)) {
-        expected.push(section.route);
+        expected.push(section.route+(section.type==='static'?'/':''));
         Object.entries(section.subpages).forEach(([key, page]) => {
-            if (page.indexable !== false) expected.push(`/${sectionKey}/${key}`);
+            if (page.indexable !== false) expected.push(`/${sectionKey}/${key}${page.type==='static'?'/':''}`);
         });
     }
 
@@ -42,5 +42,6 @@ test('the sitemap includes every indexable canonical route and omits the pilot',
     assert.equal(getRouteDetails('/baku/shared').indexable, false);
     assert.doesNotMatch(sitemap, /<loc>https:\/\/donutcat\.org\/baku\/shared\/?<\/loc>/);
     assert.equal(getRouteDetails('/baku/deckbuilder').indexable, false);
+    assert.equal(getRouteDetails('/baku').standalone,true);
     assert.doesNotMatch(sitemap, /<loc>https:\/\/donutcat\.org\/baku\/deckbuilder\/?<\/loc>/);
 });
