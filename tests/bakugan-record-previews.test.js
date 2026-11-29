@@ -5,9 +5,52 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { projectRecords, recordPath, renderRecord } from '../scripts/dev/bakugan-record-previews.js';
 import { createPreviewServer } from '../scripts/dev/serve.js';
+import { recordShareUrl, mountRecordShare } from '../scripts/lib/bakugan-record-share.js';
 
 const origin = 'https://baku-stage.donutcat.org';
 const load = path => readFile(new URL(path, import.meta.url), 'utf8').then(JSON.parse);
+
+test('share URLs keep the environment and include only the public record identity', () => {
+    assert.equal(recordShareUrl('card', 'wiki-279824', 'https://donutcat.org'), 'https://donutcat.org/baku/card/wiki-279824/');
+    assert.equal(recordShareUrl('toy', 'toy-0001', origin), `${origin}/baku/toy/toy-0001/`);
+    assert.equal(recordShareUrl('toy', 'toy-0001', 'http://127.0.0.1:8000'), 'http://127.0.0.1:8000/baku/toy/toy-0001/');
+    assert.throws(() => recordShareUrl('toy', '../private', origin));
+    assert.throws(() => recordShareUrl('toy', 'toy-0001', 'javascript:alert(1)'));
+});
+
+test('share controls copy an exact URL, offer a manual fallback, and clean up on close', async () => {
+    class Node extends EventTarget {
+        classList = { add() {} };
+        attributes = {};
+        setAttribute(key, value) { this.attributes[key] = value; }
+        replaceChildren(...children) { this.children = children; }
+        focus() { this.focused = true; }
+        select() { this.selected = true; }
+    }
+    const container = new Node();
+    container.ownerDocument = { createElement: () => new Node() };
+    let copied;
+    const cleanup = mountRecordShare(container, 'toy', 'toy-0001', { origin, clipboard: { writeText: async value => { copied = value; } } });
+    const [link, copy, manual, status] = container.children;
+    assert.equal(link.href, `${origin}/baku/toy/toy-0001/`);
+    assert.equal(copy.type, 'button');
+    copy.dispatchEvent(new Event('click'));
+    await Promise.resolve();
+    assert.equal(copied, link.href);
+    assert.match(status.textContent, /Link copied/);
+    assert.equal(manual.hidden, true);
+    cleanup();
+    assert.equal(container.hidden, true);
+    assert.deepEqual(container.children, []);
+    const fallback = mountRecordShare(container, 'card', 'wiki-279824', { origin, clipboard: {} });
+    const [, fallbackButton, field, fallbackStatus] = container.children;
+    fallbackButton.dispatchEvent(new Event('click'));
+    assert.equal(field.hidden, false);
+    assert.equal(field.selected, true);
+    assert.equal(field.value, `${origin}/baku/card/wiki-279824/`);
+    assert.match(fallbackStatus.textContent, /manually/);
+    fallback();
+});
 
 test('every pinned catalog identity has a unique safe static path and valid bounded preview payload', async () => {
     const cards = await load('../vendor/bakugan_card_archive/public/data/cards.json');

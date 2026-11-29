@@ -36,6 +36,15 @@ test('staging build isolates config, adds noindex headers and banner, and leaves
     const routes=bakuganNavItems().map(item=>item.path);
     for(const path of routes){const html=await readFile(join(output,path,'index.html'),'utf8'),links=[...html.matchAll(/class="bakugan-nav-link" href="([^"]+)"( aria-current="page")?/g)];assert.deepEqual(links.map(row=>row[1]),routes);assert.deepEqual(links.filter(row=>row[2]).map(row=>row[1]),[path]);assert.match(html,/href="\/styles\/bakugan-navigation\.css"/);}
     const cards=await readFile(join(output,'baku/bakugan_card_archive/index.html'),'utf8');assert.match(cards,/<footer>[\s\S]*?Bakugan_Wiki:Bakugan_Card_Archive[\s\S]*?<\/footer>/);
+    for (const path of ['baku/card/wiki-279824/', 'baku/toy/toy-0001/']) {
+        const record=await readFile(join(output,path,'index.html'),'utf8');
+        assert.ok(record.includes(`property="og:url" content="https://baku-stage.donutcat.org/${path}"`));
+        assert.match(record,/discord:component-embed/);
+        assert.match(record,/Bakugan staging/);
+    }
+    assert.match(cards,/\/styles\/bakugan-record\.css/);
+    assert.match(await readFile(join(output,'baku/bakugan-archive/index.html'),'utf8'),/\/styles\/bakugan-record\.css/);
+    await access(join(output,'scripts/lib/bakugan-record-share.js'));
     await assert.rejects(access(join(output,'CNAME')));
     await assert.rejects(access(join(output,'sitemap.xml')));
     assert.equal(await readFile(source,'utf8'),before);

@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { sections, SITE_ORIGIN } from '../site-config.js';
 import { STAGING_FRONTEND } from './staging-artifact.js';
 import { renderBakuganHeader } from './bakugan-navigation.js';
+import { recordPath } from '../lib/bakugan-record-share.js';
+export { recordPath };
 
 const suite = sections.baku;
 const archives = { card: 'bakugan_card_archive', toy: 'bakugan-archive' };
@@ -19,12 +21,6 @@ function safeHttps(value) {
         const url = new URL(value);
         return url.protocol === 'https:' && !url.username && !url.password && url.href.length <= 2048 ? url.href : null;
     } catch { return null; }
-}
-
-export function recordPath(kind, id) {
-    const patterns = { card: /^wiki-\d+(?:-[a-z0-9]+)*$/, toy: /^toy-\d+$/ };
-    if (!Object.hasOwn(patterns, kind) || typeof id !== 'string' || !patterns[kind].test(id)) throw new Error('Invalid catalog record identity.');
-    return `${suite.route}/${suite.recordRoutes[kind]}/${id}/`;
 }
 
 function cardImage(card) {
@@ -111,5 +107,5 @@ export async function emitBakuganRecordPreviews(output, apps, target) {
         await mkdir(directory, { recursive: true });
         await writeFile(join(directory, 'index.html'), html, 'utf8');
     }));
-    console.log(`Record preview experiment: ${records.length} HTML pages, ${bytes} bytes before staging overlay.`);
+    console.log(`Record previews: ${records.length} HTML pages, ${bytes} bytes before staging overlay.`);
 }

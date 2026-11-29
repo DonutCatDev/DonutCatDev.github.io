@@ -41,7 +41,7 @@ export async function buildPages({ target = 'production', recordPreviews = false
     await applyBakuganNavigation(output, apps);
     await applyBakuganSocialMetadata(output, apps, target);
     await emitBakuganHubAlias(output);
-    if (recordPreviews) await emitBakuganRecordPreviews(output, apps, target);
+    await emitBakuganRecordPreviews(output, apps, target);
     await writeFile(join(output, '.nojekyll'), '', 'utf8');
     if (target === 'staging') await prepareStagingArtifact(output);
     return output;

@@ -166,6 +166,8 @@ try {
     assert.equal(await evaluate("document.querySelector('dialog').open"), true);
     assert.equal(await evaluate('document.activeElement.id'), 'toy-detail-heading');
     assert.match(await evaluate("document.querySelector('#toy-detail-heading').textContent"), /560 G/);
+    await until(() => evaluate("Boolean(document.querySelector('dialog .record-share-controls a'))"), 'toy record share controls');
+    assert.equal(await evaluate("document.querySelector('dialog .record-share-controls a').pathname"), '/baku/toy/toy-0004/');
     assert.equal(await evaluate("document.querySelector('dialog a[target=_blank]').rel"), 'noopener noreferrer');
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Catalog facts reviewed against the captured revision/);
     assert.equal(await evaluate("document.querySelector('dialog a[href*=\"Template\"]').href.includes('B1_Delta_Dragonoid_Bakulog')"), true);
@@ -235,9 +237,20 @@ try {
     await evaluate("document.querySelector('#card-grid .card-result').click()");
     assert.match(await evaluate("document.querySelector('#card-dialog').textContent"), /Shield, Shield/);
     assert.match(await evaluate("document.querySelector('#card-dialog').textContent"), /Hydorous Ultra/);
+    await until(() => evaluate("Boolean(document.querySelector('#card-dialog .record-share-controls a'))"), 'card record share controls');
+    assert.equal(await evaluate("document.querySelector('#card-dialog .record-share-controls a').pathname"), '/baku/card/wiki-279791/');
     await evaluate('history.back()');
     await until(() => evaluate("location.pathname === '/baku/bakugan-archive/' && Boolean(document.querySelector('dialog')?.open)"), 'Back restores toy details');
     passed('reviewed paired cores and exact Character Card link survive cross-archive navigation');
+    for (const path of ['/baku/card/wiki-279791/','/baku/toy/toy-0043/']) {
+        await call('Emulation.setDeviceMetricsOverride', {width:320,height:800,deviceScaleFactor:1,mobile:false});
+        await navigate(path);
+        assert.equal(await evaluate("document.querySelectorAll('main h1').length"),1);
+        assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
+        assert.ok(await evaluate("document.querySelector('main .record-action').href.includes('/baku/')"));
+        passed(`record permalink and narrow layout: ${path}`);
+    }
+    await call('Emulation.setDeviceMetricsOverride', {width:1280,height:900,deviceScaleFactor:1,mobile:false});
     await navigate('/baku/bakugan-archive/?item=missing', "Boolean(document.querySelector('.notice') && !document.querySelector('.notice').hidden)");
     assert.equal(await evaluate("document.querySelector('dialog').open"), false);
     passed('direct variant links and unknown item recovery');

@@ -30,6 +30,7 @@ export async function applyBakuganNavigation(output,apps){
         if(headers?.length!==1||!/<\/head>/i.test(html))throw new Error(`Missing or ambiguous Bakugan header in ${app.path}`);
         const oldHeader=headers[0];
         html=html.replace(oldHeader,renderBakuganHeader(app.page)).replace(/<\/head>/i,'  <link rel="stylesheet" href="/styles/bakugan-navigation.css">\n</head>');
+        if (['bakugan_card_archive', 'bakugan-archive'].includes(app.page)) html=html.replace(/<\/head>/i,'  <link rel="stylesheet" href="/styles/bakugan-record.css">\n</head>');
         // The old archive header had a source-specific link. Keep it visible
         // in its attribution footer rather than cluttering the global nav.
         if(oldHeader.includes(wiki)&&!html.includes(wiki)){
