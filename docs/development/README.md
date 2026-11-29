@@ -7,6 +7,7 @@ This directory is the durable home for engineering plans, audits, decision recor
 - `plans/`: phased implementation plans and future work.
 - `audits/`: point-in-time reviews of the repository and deployed-site architecture.
 - `decisions/`: short architecture decision records when a choice needs lasting context.
+- `handoffs/`: [targeted Bakugan fresh-chat context files](handoffs/README.md), with current architecture, decisions, repository paths, implementation references and follow-up work.
 
 ## Current planning set
 
