@@ -1,6 +1,8 @@
 # Collection Manager: inventory, binders, trade lists and online workspace
 
-**Fresh-chat context (2026-11-29).** Primary workspace `S:/Bakugan/website_stuff/bakugan_collection`, GitHub `DonutCatDev/Bakugan_Collection`, baseline `0699e9e`, release `2026-11-29-account.17`. Main site pins at `vendor/bakugan_collection`; publishes `/baku/collection/`, `/baku/shared/`, `/baku/account-help/`. Shared backend sibling `bakugan_services`, source archives and Deckbuilder under same workspace parent. Read `AGENTS.md`, build/test/commit locally, advance site pin, owner pushes in order.
+**Fresh-chat context (2026-11-29).** Primary workspace `S:/Bakugan/website_stuff/bakugan_collection`, GitHub `DonutCatDev/Bakugan_Collection`, baseline `ef33ce8`, release `2026-11-29-account.18`. Main site pins at `vendor/bakugan_collection`; publishes `/baku/collection/`, `/baku/shared/`, `/baku/account-help/`. Shared backend sibling `bakugan_services`, source archives and Deckbuilder under same workspace parent. Read `AGENTS.md`, build/test/commit locally, advance site pin, owner pushes in order.
+
+The Clear-tab Toy Archive follow-up labels G1 variants with unknown fixed attribute in collection records, preserving an empty faction snapshot and the exact toy ID. No inventory or account schema changed.
 
 ## What exists
 

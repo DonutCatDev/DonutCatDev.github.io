@@ -1,6 +1,8 @@
 # Bakugan Deckbuilder: G1/G2 formats, profiles and saved decks
 
-**Fresh-chat context (2026-11-29).** Primary workspace `S:/Bakugan/website_stuff/bakugan_deckbuilder`, GitHub `DonutCatDev/Bakugan_Deckbuilder`, baseline `ce47a3d`, release `2026-11-29-deck.15`. Main site `S:/Project/donutcatdev.github.io` pins it at `vendor/bakugan_deckbuilder` and publishes `/baku/deckbuilder/`. Both archive catalogs, Collection Manager shared local and online transport, and Worker live in separate sibling repos. Read per-repo `AGENTS.md`; validate and commit source before advancing site pin, owner manually pushes.
+**Fresh-chat context (2026-11-29).** Primary workspace `S:/Bakugan/website_stuff/bakugan_deckbuilder`, GitHub `DonutCatDev/Bakugan_Deckbuilder`, baseline `2d910ef`, release `2026-11-29-deck.16`. Main site `S:/Project/donutcatdev.github.io` pins it at `vendor/bakugan_deckbuilder` and publishes `/baku/deckbuilder/`. Both archive catalogs, Collection Manager shared local and online transport, and Worker live in separate sibling repos. Read per-repo `AGENTS.md`; validate and commit source before advancing site pin, owner manually pushes.
+
+G1 Clear-tab variants with null fixed attribute have searchable explicit labels and remain unverified in construction checks; Gate bonuses are unknown. No format rule changes.
 
 ## User's intent and current rules
 

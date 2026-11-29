@@ -18,16 +18,16 @@
 
 The original goal was to grow the Card Archive into a suite of tools for cards, physical toys, inventory, have/want/trade lists, virtual binders, sharing, and G1/G2 deck construction. The owner prioritized the searchable physical catalog first, requested matching visual design across the suite, and selected Cloudflare instead of Supabase for cost minimization. All frontend tools have usable guest modes; online access is an invite-only pilot, not public registration.
 
-| Local checkout | Role | Baseline before these documentation files |
+| Local checkout | Role | Baseline / latest locally advanced dependency pin |
 | --- | --- | --- |
-| `S:/Project/donutcatdev.github.io` | Main site and pinned release assembly | `88dd8a1` |
-| `S:/Bakugan/website_stuff/bakugan_card_archive` | Card data and interface | `181a3f3` |
-| `S:/Bakugan/website_stuff/bakugan_toy_archive` | Physical catalog | `65b1e38` / `2026-11-29-pilot.21` |
-| `S:/Bakugan/website_stuff/bakugan_collection` | Inventory, account config, shared lists and help | `0699e9e` / `2026-11-29-account.17` |
-| `S:/Bakugan/website_stuff/bakugan_deckbuilder` | Deck editor and rules | `ce47a3d` / `2026-11-29-deck.15` |
+| `S:/Project/donutcatdev.github.io` | Main site and pinned release assembly | `f6625ad` plus local Clear review pin update |
+| `S:/Bakugan/website_stuff/bakugan_card_archive` | Card data and interface | `65d5263` |
+| `S:/Bakugan/website_stuff/bakugan_toy_archive` | Physical catalog | `a545c99` / `2026-11-29-pilot.22` |
+| `S:/Bakugan/website_stuff/bakugan_collection` | Inventory, account config, shared lists and help | `ef33ce8` / `2026-11-29-account.18` |
+| `S:/Bakugan/website_stuff/bakugan_deckbuilder` | Deck editor and rules | `2d910ef` / `2026-11-29-deck.16` |
 | `S:/Bakugan/website_stuff/bakugan_services` | Worker API and D1 migrations | `5ccd316` |
 
-At inspection all six checkouts were clean and aligned with their local `origin/main` tracking refs. The site's four submodule pins matched the app commits above. This describes local Git evidence, not a fresh production HTTP check. The previous chat deployed the navigation update to staging, verified all routes and pinned clients, and the owner subsequently pushed the main-site commit (as indicated by the tracking ref). Check deployment workflow status if live production behavior matters.
+At the original handoff inspection the checkouts aligned with their tracking refs. The latest Clear review advances three dependency pins locally; check tracking refs before pushing. This describes local Git evidence, not a fresh production HTTP check. The previous chat deployed the navigation update to staging, verified all routes and pinned clients, and the owner subsequently pushed the main-site commit (as indicated by the tracking ref). Check deployment workflow status if live production behavior matters.
 
 ## Shared working convention
 

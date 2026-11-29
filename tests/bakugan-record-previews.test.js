@@ -109,3 +109,17 @@ test('crawler receives static exact-record HTML and missing records return 404',
         await rm(root, { recursive: true, force: true });
     }
 });
+
+
+test('Clear toy permalinks preserve unknown attribute and known or missing printed G-Power', async () => {
+    const toys = await load('../vendor/bakugan_toy_archive/public/data/toys.json');
+    const records = projectRecords({ cards: [] }, toys);
+    const siege = records.find(r => r.id === 'toy-1626');
+    const hynoid = records.find(r => r.id === 'toy-1630');
+    assert.equal(siege.title, 'Attribute unknown Siege');
+    assert.deepEqual(siege.facts.find(([key]) => key === 'Attribute'), ['Attribute','Unknown']);
+    assert.deepEqual(siege.facts.find(([key]) => key === 'G-Power'), ['G-Power','550']);
+    assert.equal(hynoid.facts.some(([key]) => key === 'G-Power'), false);
+    assert.match(renderRecord(siege, origin), /Attribute unknown Siege/);
+    assert.match(renderRecord(siege, origin), /item=toy-1626/);
+});

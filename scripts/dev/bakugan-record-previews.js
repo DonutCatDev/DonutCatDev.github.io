@@ -41,9 +41,10 @@ export function projectRecords(cards, toys) {
     for (const variant of toys.variants) {
         const model = models.get(variant.modelId), source = sources.get(variant.evidence?.sourceId);
         if (!model || !source) throw new Error(`Missing toy provenance: ${variant.id}`);
-        const faction = plain(variant.fusionFactions || variant.supportFactions || variant.faction);
+        const unknownLegacyAttribute = model.generation === 'G1' && variant.treatment === 'Clear' && variant.faction === null;
+        const faction = unknownLegacyAttribute ? 'Attribute unknown' : plain(variant.fusionFactions || variant.supportFactions || variant.faction);
         records.push({ kind: 'toy', id: variant.id, title: `${faction} ${plain(model.name)}`.trim(),
-            facts: nonempty([fact('Generation', model.generation), fact('Series', model.series), fact('Edition', model.edition), fact('Treatment', variant.treatment), fact('G-Power', variant.gPower), fact('Physical detail', variant.physicalDetail), fact('Attribute wheel', variant.attributeWheel)]),
+            facts: nonempty([fact('Generation', model.generation), fact('Series', model.series), fact('Edition', model.edition), fact('Treatment', variant.treatment), fact('Attribute', unknownLegacyAttribute ? 'Unknown' : null), fact('G-Power', variant.gPower), fact('Physical detail', variant.physicalDetail), fact('Attribute wheel', variant.attributeWheel)]),
             image: null, source: safeHttps(source.url), revision: source.revision });
     }
     const seen = new Set();
