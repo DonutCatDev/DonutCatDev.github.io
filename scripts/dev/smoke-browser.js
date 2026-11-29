@@ -590,6 +590,7 @@ try {
         if(path==='/v1/shares/preview')return body.expectedRevision===head.revision?respond({status:'preview',revision:head.revision,title:body.title,quantityField:body.quantityField,entries:scopeEntries(head.inventory,body)}):respond({status:'conflict',revision:head.revision});
         if(path==='/v1/shares'&&request.method==='POST'){
             publicationWrites.push(structuredClone(body));
+            if(publicationWrites.length===2)return respond({error:'RATE_LIMITED'},429);
             const previous=publications.get(shareId);if(previous?.requestId===body.requestId)return respond({status:'replayed',id:shareId});
             if(body.expectedRevision!==head.revision)return respond({status:'conflict',revision:head.revision});
             const view={id:shareId,title:body.title,quantityField:body.quantityField,createdAt:'2026-11-26T00:00:00Z',entries:scopeEntries(head.inventory,body)};
@@ -699,8 +700,9 @@ try {
     assert.equal(publications.size,0);assert.match(await evaluate("document.querySelector('dialog[open]').textContent"),/Trade <img src=x/);
     await accountButton('confirm-account-dialog');await until(()=>evaluate("Boolean(document.querySelector('dialog[open] [data-publication-error]')) && !document.querySelector('dialog[open] [data-action=confirm-account-dialog]').disabled"),'uncertain share receipt visible');
     assert.equal(publications.size,1);
+    await accountButton('confirm-account-dialog');await until(()=>evaluate("document.querySelector('dialog[open] [data-publication-error]')?.textContent.includes('Wait about a minute')&&!document.querySelector('dialog[open] [data-action=confirm-account-dialog]').disabled"),'rate-limited publication keeps pending receipt');
     await accountButton('confirm-account-dialog');await until(()=>evaluate("Boolean(document.querySelector('.account-share-link a'))"),'published link displayed');
-    assert.deepEqual(publicationWrites[0],publicationWrites[1]);
+    assert.deepEqual(publicationWrites[0],publicationWrites[1]);assert.deepEqual(publicationWrites[0],publicationWrites[2]);
     assert.equal(publications.size,1);assert.doesNotMatch(JSON.stringify(publications.get(shareId).view),/ALICE PRIVATE|Private fixture note/);
     await call('Emulation.setDeviceMetricsOverride',{width:320,height:800,deviceScaleFactor:1,mobile:true});
     assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
@@ -984,6 +986,7 @@ try {
         if(path==='/v1/deck-shares/preview')return respond({status:'preview',revision:deckHead.revision,deck:projection(body)});
         if(path==='/v1/deck-shares'&&request.method==='POST'){
             deckPublishes.push(body);
+            if(deckPublishes.length===2)return respond({error:'RATE_LIMITED'},429);
             if(deckPublication?.requestId===body.requestId)return respond({status:'replayed',id:deckShareId});
             deckPublication={requestId:body.requestId,view:{id:deckShareId,createdAt:'2026-11-27T00:00:00Z',deck:projection(body)},revoked:false};
             if(deckShareReceiptLost){deckShareReceiptLost=false;return respond({error:'UNAVAILABLE'},503);}
@@ -1034,7 +1037,9 @@ try {
     await evaluate("document.querySelector('form[data-account-form=share]').requestSubmit()");
     await until(()=>evaluate("Boolean(document.querySelector('dialog[open] [aria-label=\"Published deck snapshot\"]'))"),'deck publication preview');
     await deckAccountButton('account-confirm');await waitDeckAccountButton('account-retry-publish');await deckAccountButton('account-retry-publish');await waitDeckAccountButton('account-confirm');await deckAccountButton('account-confirm');
-    await waitDeckAccountButton('account-revoke');assert.deepEqual(deckPublishes[0],deckPublishes[1]);
+    await waitDeckAccountButton('account-retry-publish');await until(()=>evaluate("document.querySelector('.deck-account-panel').textContent.includes('Wait about a minute')"),'deck throttle retry notice');
+    await deckAccountButton('account-retry-publish');await waitDeckAccountButton('account-confirm');await deckAccountButton('account-confirm');
+    await waitDeckAccountButton('account-revoke');assert.deepEqual(deckPublishes[0],deckPublishes[1]);assert.deepEqual(deckPublishes[0],deckPublishes[2]);
     await call('Emulation.setDeviceMetricsOverride',{width:320,height:800,deviceScaleFactor:1,mobile:true});assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
     await navigate('/baku/deckbuilder/?share='+deckShareId);await until(()=>evaluate("Boolean(document.querySelector('[aria-label=\"Published deck snapshot\"]'))"),'anonymous deck snapshot');
     assert.equal(await evaluate("document.querySelector('[aria-label=\"Published deck snapshot\"] h2').textContent"),deckPublication.view.deck.title);
