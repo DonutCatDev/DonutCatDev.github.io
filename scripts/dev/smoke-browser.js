@@ -15,7 +15,7 @@ let executable;
 for (const candidate of candidates) { try { await access(candidate); executable = candidate; break; } catch { /* Try the next installed browser. */ } }
 if (!executable) throw new Error('Set BROWSER_PATH to an installed Chromium browser.');
 const root = await buildPages();
-const server = createPreviewServer(root);
+const server = createPreviewServer(root, { disableOnlineAccounts: true });
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
 const profile = await mkdtemp(join(tmpdir(), 'donutcat-browser-'));
@@ -563,7 +563,7 @@ try {
     intercept = async ({ requestId, request }) => {
         const path = new URL(request.url).pathname;
         const respond = (value, responseCode=200) => call('Fetch.fulfillRequest', { requestId, responseCode, responseHeaders:[{name:'Content-Type',value:'application/json'},{name:'Cache-Control',value:'no-store'}], body:Buffer.from(JSON.stringify(value)).toString('base64') });
-        if(path.endsWith('/data/service-config.json'))return respond({schemaVersion:1,apiOrigin:origin});
+        if(path.endsWith('/data/service-config.json'))return respond({schemaVersion:1,apiOrigin:origin,accessMode:'pilot'});
         if(path==='/v1/session'){
             if(sessionUnavailable){sessionCalls++;return respond({error:'UNAVAILABLE'},503);}
             sessionCalls++;const result=signedIn?{signedIn:true,accountId:signedIn}:{signedIn:false};
@@ -610,6 +610,7 @@ try {
     await navigate('/baku/collection/?kind=toy&item=toy-0001'); await readyCollection();
     const guestBefore = await rawInventory();
     await until(()=>evaluate("Boolean(document.querySelector('[data-action=open-account]'))"),'signed-in guest controls');
+    assert.match(await accountText(),/invite-only pilot/);
     assert.equal(writes.length,0); assert.equal(heads.get(alice).revision,0);
     await accountButton('open-account'); await readyAccount();
     assert.equal(await evaluate("document.querySelector('form[data-form=quantities] input[name=owned]').value"),'0');
@@ -967,7 +968,7 @@ try {
     intercept=async({requestId,request})=>{
         const path=new URL(request.url).pathname;
         const respond=(value,responseCode=200)=>call('Fetch.fulfillRequest',{requestId,responseCode,responseHeaders:[{name:'Content-Type',value:'application/json'},{name:'Cache-Control',value:'no-store'}],body:Buffer.from(JSON.stringify(value)).toString('base64')});
-        if(path.endsWith('/data/service-config.json'))return respond({schemaVersion:1,apiOrigin:origin});
+        if(path.endsWith('/data/service-config.json'))return respond({schemaVersion:1,apiOrigin:origin,accessMode:'pilot'});
         if(path==='/v1/session')return respond(deckOwner?{signedIn:true,accountId:deckOwner}:{signedIn:false});
         if(path==='/v1/shared-decks/'+deckShareId)return respond(deckPublication&&!deckPublication.revoked?deckPublication.view:null);
         const asserted=Object.entries(request.headers).find(([key])=>key.toLowerCase()==='x-bakugan-account')?.[1];
@@ -1000,6 +1001,7 @@ try {
     const deckAccountButton=action=>evaluate(`document.querySelector('.deck-account-panel [data-action=${JSON.stringify(action)}]')?.click()`);
     const waitDeckAccountButton=action=>until(()=>evaluate(`Boolean(document.querySelector('.deck-account-panel [data-action=${JSON.stringify(action)}]:not([disabled])'))`),'deck account '+action);
     await navigate('/baku/deckbuilder/');await waitDeckAccountButton('account-open');assert.equal(deckWrites.length,0);
+    assert.match(await evaluate("document.querySelector('.deck-account-panel').textContent"),/invite-only pilot/);
     assert.equal(inventoryReads,0);
     await waitDeckAccountButton('account-export-saved');await evaluate("(() => {const original=URL.createObjectURL;URL.createObjectURL=blob=>{window.testDeckBackup=blob.text();return original.call(URL,blob)};const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(!this.download)click.call(this)}})()");
     await deckAccountButton('account-export-saved');await until(()=>evaluate("Boolean(window.testDeckBackup)"),'saved deck backup');
@@ -1063,7 +1065,7 @@ try {
     intercept=async({requestId,request})=>{
         const path=new URL(request.url).pathname;
         const respond=(value,responseCode=200)=>call('Fetch.fulfillRequest',{requestId,responseCode,responseHeaders:[{name:'Content-Type',value:'application/json'},{name:'Cache-Control',value:'no-store'}],body:Buffer.from(JSON.stringify(value)).toString('base64')});
-        if(path.endsWith('/data/service-config.json'))return respond({schemaVersion:1,apiOrigin:origin});
+        if(path.endsWith('/data/service-config.json'))return respond({schemaVersion:1,apiOrigin:origin,accessMode:'pilot'});
         if(path==='/v1/session')return respond(archiveOwner?{signedIn:true,accountId:archiveOwner}:{signedIn:false});
         const asserted=Object.entries(request.headers).find(([key])=>key.toLowerCase()==='x-bakugan-account')?.[1];
         if(asserted!==archiveOwner)return respond({error:'ACCOUNT_CHANGED'},409);
@@ -1111,6 +1113,8 @@ try {
     archiveOwner=bob;await evaluate("(() => {const c=new BroadcastChannel('bakugan-suite.account.v1');c.postMessage('session-changed');c.close()})()");await waitArchiveAction('archive-open');
     assert.equal(await evaluate("document.querySelector('[data-archive-account-item=toy-0001]').textContent"),'');
     await archiveButton('archive-open');await archiveReady();assert.deepEqual(await archiveValues(),['0','0','0']);assert.equal(await rawInventory(),guestBefore);
+    archiveOwner=null;await evaluate("(() => {const c=new BroadcastChannel('bakugan-suite.account.v1');c.postMessage('session-changed');c.close()})()");
+    await until(()=>evaluate("document.body.textContent.includes('Online accounts are invite-only during the pilot')"),'archive pilot sign-in notice');
     await call('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
     await call('Fetch.disable');intercept=null;
     passed('Card and Toy Archive online quantity edits preserve guest data and unrelated records, retry exact writes, recover conflicts, validate trade counts and isolate switched accounts');

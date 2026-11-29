@@ -1,13 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { access, readFile } from 'node:fs/promises';
+import { access, readFile, mkdir, mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { buildPages } from '../scripts/dev/build-pages.js';
+import { createPreviewServer } from '../scripts/dev/serve.js';
 import { checkProductionConfig, STAGING_API, PRODUCTION_API } from '../scripts/dev/staging-artifact.js';
 
 test('production assembly rejects a staging or unexpected API origin', () => {
     checkProductionConfig({schemaVersion:1,apiOrigin:null});
-    checkProductionConfig({schemaVersion:1,apiOrigin:PRODUCTION_API});
+    checkProductionConfig({schemaVersion:1,apiOrigin:PRODUCTION_API,accessMode:'pilot'});
+    checkProductionConfig({schemaVersion:1,apiOrigin:PRODUCTION_API,accessMode:'public'});
+    assert.throws(()=>checkProductionConfig({schemaVersion:1,apiOrigin:PRODUCTION_API}),/Production configuration/);
+    assert.throws(()=>checkProductionConfig({schemaVersion:1,apiOrigin:null,accessMode:'pilot'}),/Production configuration/);
     for (const apiOrigin of [STAGING_API,'https://example.com',undefined]) assert.throws(()=>checkProductionConfig({schemaVersion:1,apiOrigin}),/Production configuration/);
 });
 
@@ -25,4 +30,14 @@ test('staging build isolates config, adds noindex headers and banner, and leaves
     await assert.rejects(access(join(output,'CNAME')));
     await assert.rejects(access(join(output,'sitemap.xml')));
     assert.equal(await readFile(source,'utf8'),before);
+});
+
+test('local browser preview disables live account access without changing the built pilot configuration',async()=>{
+    const root=await mkdtemp(join(tmpdir(),'donutcat-preview-'));
+    const dir=join(root,'baku','collection','data'),path=join(dir,'service-config.json');
+    const raw=JSON.stringify({schemaVersion:1,apiOrigin:PRODUCTION_API,accessMode:'pilot'});
+    await mkdir(dir,{recursive:true});await writeFile(path,raw);
+    const server=createPreviewServer(root,{disableOnlineAccounts:true});
+    try{await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const response=await fetch(`http://127.0.0.1:${server.address().port}/baku/collection/data/service-config.json`);assert.deepEqual(await response.json(),{schemaVersion:1,apiOrigin:null});assert.equal(await readFile(path,'utf8'),raw);}
+    finally{await new Promise(resolve=>server.close(resolve));assert.ok(root.startsWith(join(tmpdir(),'donutcat-preview-')));await rm(root,{recursive:true,force:true});}
 });

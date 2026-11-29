@@ -4,6 +4,8 @@ The production frontend is deliberately still configured with `apiOrigin:null`. 
 
 **Deployment update:** Later November 29, the owner authorized staging deployment. Worker commit `5eba3c6` and site commit `e7b99b7` were deployed to the existing staging resources, migration 0003 applied, and both verifiers passed against the live custom staging hostnames. The new release is ready for the browser acceptance checks below; production configuration was independently confirmed still disabled.
 
+**Acceptance / provisioning update:** The owner reported completing all hosted tests without issues, then authorized a separate production D1 database and restricted pilot Worker. Production was provisioned and anonymous readiness passed. The owner saved the required secrets; the verified secret-bearing version was deployed and the production OAuth start redirect passed. The owner subsequently approved preparing the invite-only frontend release. The pinned production config is now `https://baku-api.donutcat.org` with `accessMode:"pilot"` in the local release; it becomes live only after the owner's manual push and GitHub Pages deployment. Local preview disables live account access at the HTTP response without changing the built artifact. Public registration remains disabled; real production sign-in still requires browser testing.
+
 ## Preparation
 
 1. Push the committed service and main site changes (and any outstanding dependency commits first), then deploy the staging Worker with the verified existing `wrangler.staging.toml`. Apply any still-pending staging migrations (0003 was introduced by the privacy milestone; no migration is introduced by the production-pilot release). Build/deploy `_site-staging` to `bakugan-suite-staging`, not the production site.

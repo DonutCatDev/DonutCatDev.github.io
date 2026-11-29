@@ -32,12 +32,19 @@ function resolveRequest(root, pathname) {
     return null;
 }
 
-export function createPreviewServer(root) {
+export function createPreviewServer(root, { disableOnlineAccounts = false } = {}) {
     return createServer((request, response) => {
         let file;
         let url;
         try {
             url = new URL(request.url, 'http://localhost');
+            // Local preview and synthetic browser tests must not use a live
+            // production account API just because the built site enables it.
+            if (disableOnlineAccounts && url.pathname === '/baku/collection/data/service-config.json') {
+                response.writeHead(200, { 'Content-Type': contentTypes['.json'], 'Cache-Control': 'no-store' });
+                response.end(JSON.stringify({ schemaVersion: 1, apiOrigin: null }));
+                return;
+            }
             file = resolveRequest(root, url.pathname);
         } catch {
             response.writeHead(400, { 'Content-Type': 'text/plain' });
@@ -62,7 +69,7 @@ export function createPreviewServer(root) {
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
     const root = await buildPages();
-    const server = createPreviewServer(root);
+    const server = createPreviewServer(root, { disableOnlineAccounts: true });
     server.listen(Number(process.env.PORT || 8000), '127.0.0.1', () => {
         console.log(`Local preview: http://127.0.0.1:${server.address().port}`);
     });

@@ -6,6 +6,7 @@ export const STAGING_API = 'https://baku-api-stage.donutcat.org';
 export const PRODUCTION_API = 'https://baku-api.donutcat.org';
 export function checkProductionConfig(config) {
     if (config?.schemaVersion !== 1 || ![null, PRODUCTION_API].includes(config.apiOrigin)) throw new Error('Production configuration must be disabled or use the approved production API; never a staging origin.');
+    if (config.apiOrigin===null ? config.accessMode!==undefined&&config.accessMode!=='disabled' : !['pilot','public'].includes(config.accessMode)) throw new Error('Production configuration must explicitly identify pilot or public access when enabled.');
 }
 async function files(directory) {
     const result = [];
