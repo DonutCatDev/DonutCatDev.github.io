@@ -22,7 +22,7 @@ The original goal was to grow the Card Archive into a suite of tools for cards, 
 | --- | --- | --- |
 | `S:/Project/donutcatdev.github.io` | Main site and pinned release assembly | `88dd8a1` |
 | `S:/Bakugan/website_stuff/bakugan_card_archive` | Card data and interface | `181a3f3` |
-| `S:/Bakugan/website_stuff/bakugan_toy_archive` | Physical catalog | `155b99f` / `2026-11-27-pilot.20` |
+| `S:/Bakugan/website_stuff/bakugan_toy_archive` | Physical catalog | `65b1e38` / `2026-11-29-pilot.21` |
 | `S:/Bakugan/website_stuff/bakugan_collection` | Inventory, account config, shared lists and help | `0699e9e` / `2026-11-29-account.17` |
 | `S:/Bakugan/website_stuff/bakugan_deckbuilder` | Deck editor and rules | `ce47a3d` / `2026-11-29-deck.15` |
 | `S:/Bakugan/website_stuff/bakugan_services` | Worker API and D1 migrations | `5ccd316` |
