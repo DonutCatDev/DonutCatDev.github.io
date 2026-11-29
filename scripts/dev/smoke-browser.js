@@ -1113,6 +1113,7 @@ try {
     // Round-trip the real downloaded synthetic account backups into guest
     // workspaces only after all earlier isolation checks have completed.
     await navigate('/baku/account-help/');assert.equal(await evaluate("document.querySelector('h1').textContent"),'Account help and privacy');
+    assert.equal(await evaluate("document.querySelector('#support').parentElement.querySelector('a[href^=mailto]').getAttribute('href')"),'mailto:bakugan-support@donutcat.org');
     assert.equal(await evaluate("document.querySelector('link[rel=canonical]').href"),'https://donutcat.org/baku/account-help/');
     assert.equal(await evaluate("getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()"),'#040b1b');
     await call('Emulation.setDeviceMetricsOverride',{width:320,height:800,deviceScaleFactor:1,mobile:true});assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
