@@ -22,12 +22,12 @@ The original goal was to grow the Card Archive into a suite of tools for cards, 
 | --- | --- | --- |
 | `S:/Project/donutcatdev.github.io` | Main site and pinned release assembly | `d325fa7` plus local package-review pin update |
 | `S:/Bakugan/website_stuff/bakugan_card_archive` | Card data and interface | `65d5263` |
-| `S:/Bakugan/website_stuff/bakugan_toy_archive` | Physical catalog | `2fb0c89` / `2026-12-01-pilot.26` |
-| `S:/Bakugan/website_stuff/bakugan_collection` | Inventory, account config, shared lists and help | `a66aebb` / `2026-11-29-account.19` |
-| `S:/Bakugan/website_stuff/bakugan_deckbuilder` | Deck editor and rules | `51a0fa5` / `2026-11-29-deck.17` |
+| `S:/Bakugan/website_stuff/bakugan_toy_archive` | Physical catalog | `1daf461` / `2026-12-03-pilot.27` |
+| `S:/Bakugan/website_stuff/bakugan_collection` | Inventory, account config, shared lists and help | `02a68e6` / `2026-12-03-account.21` |
+| `S:/Bakugan/website_stuff/bakugan_deckbuilder` | Deck editor and rules | `ac7f7e7` / `2026-12-03-deck.18` |
 | `S:/Bakugan/website_stuff/bakugan_services` | Worker API and D1 migrations | `5ccd316` |
 
-At the original handoff inspection the checkouts aligned with their tracking refs. The latest Sega Toys package review advances the Toy Archive pin locally; check tracking refs before pushing. This describes local Git evidence, not a fresh production HTTP check. The previous chat deployed the navigation update to staging, verified all routes and pinned clients, and the owner subsequently pushed the main-site commit (as indicated by the tracking ref). Check deployment workflow status if live production behavior matters.
+At the original handoff inspection the checkouts aligned with their tracking refs. The latest G1 special-form review advances the Toy Archive, Collection Manager and Deckbuilder pins locally; check tracking refs before pushing. This describes local Git evidence, not a fresh production HTTP check. The previous chat deployed the navigation update to staging, verified all routes and pinned clients, and the owner subsequently pushed the main-site commit (as indicated by the tracking ref). Check deployment workflow status if live production behavior matters.
 
 ## Shared working convention
 

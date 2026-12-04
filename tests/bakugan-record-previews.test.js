@@ -144,3 +144,11 @@ test('two-sided Preyas II share previews preserve the whole pair without single 
     assert.match(record.facts.find(([label])=>label==='Physical detail')[1],/460 \/ 360 G/);
     assert.match(renderRecord(record,origin),/item=toy-1699/);
 });
+
+test('G1 special forms retain symbol order, primary and secondary meanings and distinct size in previews',async()=>{
+ const toys=await load('../vendor/bakugan_toy_archive/public/data/toys.json');const records=projectRecords({cards:[]},toys);const byId=id=>records.find(r=>r.id===id);
+ assert.equal(byId('toy-1718').title,'Haos / Subterra Naga');assert.equal(byId('toy-1719').title,'Subterra / Haos Naga');
+ assert.deepEqual(byId('toy-1726').facts.find(([k])=>k==='Edition'),['Edition','Deka (100 mm)']);
+ const trap=byId('toy-1728');assert.equal(trap.title,'Pyrus Fortress');assert.deepEqual(trap.facts.find(([k])=>k==='Secondary attributes'),['Secondary attributes','Haos / Darkus']);assert.equal(trap.facts.some(([k])=>k==='G-Power'),false);
+ assert.match(renderRecord(trap,origin),/Secondary attributes/);
+});

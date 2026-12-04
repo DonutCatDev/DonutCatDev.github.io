@@ -10,7 +10,7 @@ import { commandDefinitions } from '../../discord-bot/commands.js';
 const root = resolve(import.meta.dirname, '..', '..');
 const runtimeFiles = ['catalog-lookup.js', 'commands.js', 'http.js', 'worker.js'];
 const distinct = values => [...new Set(values.filter(Boolean))];
-const choiceFields = { card: ['Faction', 'Set', 'Serial', 'Card number', 'Type', 'Series'], toy: ['Series', 'Edition', 'Treatment', 'G-Power', 'Attribute', 'Physical detail', 'Attribute wheel'] };
+const choiceFields = { card: ['Faction', 'Set', 'Serial', 'Card number', 'Type', 'Series'], toy: ['Series', 'Edition', 'Treatment', 'G-Power', 'Attribute', 'Physical detail', 'Attribute wheel', 'Physical type', 'Secondary attributes'] };
 
 export function compactCatalog(cards, toys) {
     const cardsById = new Map(cards.cards.map(card => [card.id, card]));

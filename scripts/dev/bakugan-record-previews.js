@@ -42,9 +42,9 @@ export function projectRecords(cards, toys) {
         const model = models.get(variant.modelId), source = sources.get(variant.evidence?.sourceId);
         if (!model || !source) throw new Error(`Missing toy provenance: ${variant.id}`);
         const unknownLegacyAttribute = model.generation === 'G1' && variant.treatment === 'Clear' && variant.faction === null;
-        const faction = unknownLegacyAttribute ? 'Attribute unknown' : plain(variant.fusionFactions || variant.supportFactions || variant.faction);
+        const faction = unknownLegacyAttribute ? 'Attribute unknown' : plain(variant.fusionFactions || variant.supportFactions || variant.legacyFactions || variant.faction);
         records.push({ kind: 'toy', id: variant.id, title: `${faction} ${plain(model.name)}`.trim(),
-            facts: nonempty([fact('Generation', model.generation), fact('Series', model.series), fact('Edition', model.edition), fact('Treatment', variant.treatment), fact('Attribute', unknownLegacyAttribute ? 'Unknown' : null), fact('G-Power', variant.gPower), fact('Physical detail', variant.physicalDetail), fact('Attribute wheel', variant.attributeWheel)]),
+            facts: nonempty([fact('Generation', model.generation), fact('Series', model.series), fact('Edition', model.edition), fact('Treatment', variant.treatment), fact('Attribute', unknownLegacyAttribute ? 'Unknown' : null), fact('G-Power', variant.gPower), fact('Physical detail', variant.physicalDetail), fact('Attribute wheel', variant.attributeWheel), fact('Physical type', model.generation === 'G1' ? model.kind : null), fact('Secondary attributes', variant.secondaryAttributes)]),
             image: null, source: safeHttps(source.url), revision: source.revision });
     }
     const seen = new Set();
