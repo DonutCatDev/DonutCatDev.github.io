@@ -152,3 +152,10 @@ test('G1 special forms retain symbol order, primary and secondary meanings and d
  const trap=byId('toy-1728');assert.equal(trap.title,'Pyrus Fortress');assert.deepEqual(trap.facts.find(([k])=>k==='Secondary attributes'),['Secondary attributes','Haos / Darkus']);assert.equal(trap.facts.some(([k])=>k==='G-Power'),false);
  assert.match(renderRecord(trap,origin),/Secondary attributes/);
 });
+
+test('Double-Strike static previews never combine or invent printed powers',async()=>{
+ const toys=await load('../vendor/bakugan_toy_archive/public/data/toys.json');const records=projectRecords({cards:[]},toys);const byId=id=>records.find(r=>r.id===id);
+ for(const id of ['toy-1756','toy-1757','toy-1758','toy-1759','toy-1760'])assert.equal(byId(id).facts.some(([k])=>k==='G-Power'),false);
+ assert.deepEqual(byId('toy-1756').facts.find(([k])=>k==='Physical detail'),['Physical detail','Separate printed G-Powers: 700 + 50 G']);
+ assert.match(renderRecord(byId('toy-1759'),origin),/extra power not documented/);
+});
