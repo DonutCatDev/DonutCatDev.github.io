@@ -25,7 +25,7 @@ test('the pinned toy archive matches its release and catalog contract', async ()
     const app = getStaticApps({}).find((entry) => entry.page === 'bakugan-archive');
     await validateStaticApp(app);
     const data = JSON.parse(await readFile(join(app.source, 'data/toys.json'), 'utf8'));
-    assert.equal(prepareCatalog(data).length, 1760);
+    assert.equal(prepareCatalog(data).length, 1803);
     assert.equal(data.coverage.complete, false);
     const wheel = toyRecords(data).find(row => row.id === 'toy-1622');
     assert.equal(wheel.key, 'toy:toy-1622');
@@ -66,7 +66,7 @@ test('the deckbuilder release resolves real pinned fixtures for all seven G1 and
     const apps=getStaticApps({}),app=apps.find(entry=>entry.page==='deckbuilder');assert.equal(app.path,'/baku/deckbuilder/');await validateStaticApp(app);
     const cards=JSON.parse(await readFile(join(apps.find(entry=>entry.page==='bakugan_card_archive').source,'data/cards.json'),'utf8'));
     const toys=JSON.parse(await readFile(join(apps.find(entry=>entry.page==='bakugan-archive').source,'data/toys.json'),'utf8'));
-    const catalog=prepareCatalogs(cards,toys);assert.ok(catalog.cards.size>=5516);assert.equal(catalog.toys.size,1760);
+    const catalog=prepareCatalogs(cards,toys);assert.ok(catalog.cards.size>=5516);assert.equal(catalog.toys.size,1803);
     assert.deepEqual(catalog.toys.get('toy-0043').choices[0].cores,['Shield','Shield']);
     let g1=createDeck('deck-fixture-g1','g1-nv-basic-v1');for(const id of ['toy-0001','toy-0002','toy-0001'])g1=addToy(g1,catalog.toys.get(id));
     for(const id of ['wiki-901','wiki-854','wiki-7905'])g1=setCardQuantity(g1,'gate',catalog.cards.get(id),1);for(const id of ['wiki-866','wiki-293938','wiki-307937'])g1=setCardQuantity(g1,'ability',catalog.cards.get(id),1);

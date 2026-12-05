@@ -159,3 +159,8 @@ test('Double-Strike static previews never combine or invent printed powers',asyn
  assert.deepEqual(byId('toy-1756').facts.find(([k])=>k==='Physical detail'),['Physical detail','Separate printed G-Powers: 700 + 50 G']);
  assert.match(renderRecord(byId('toy-1759'),origin),/extra power not documented/);
 });
+
+test('Elfin previews distinguish ordered attribute-wheel symbols from the source shell attribute',async()=>{
+ const toys=await load('../vendor/bakugan_toy_archive/public/data/toys.json');const records=projectRecords({cards:[]},toys),elfin=records.find(r=>r.id==='toy-1775');assert.equal(elfin.title,'Aquos Elfin');assert.deepEqual(elfin.facts.find(([k])=>k==='Attribute wheel'),['Attribute wheel','Aquos / Ventus / Darkus']);assert.deepEqual(elfin.facts.find(([k])=>k==='G-Power'),['G-Power','460']);
+ const power=records.find(r=>r.id==='toy-1776');assert.equal(power.facts.some(([k])=>k==='G-Power'),false);assert.match(renderRecord(power,origin),/550 \/ 510 \/ 650 G/);
+});

@@ -1,8 +1,8 @@
 # Collection Manager: inventory, binders, trade lists and online workspace
 
-**Fresh-chat context (2026-12-03).** Primary workspace `S:/Bakugan/website_stuff/bakugan_collection`, GitHub `DonutCatDev/Bakugan_Collection`, baseline `02a68e6`, release `2026-12-03-account.21`. Main site pins at `vendor/bakugan_collection`; publishes `/baku/collection/`, `/baku/shared/`, `/baku/account-help/`. Shared backend sibling `bakugan_services`, source archives and Deckbuilder under same workspace parent. Read `AGENTS.md`, build/test/commit locally, advance site pin, owner pushes in order.
+**Fresh-chat context (2026-12-05).** Primary workspace `S:/Bakugan/website_stuff/bakugan_collection`, GitHub `DonutCatDev/Bakugan_Collection`, baseline `a018e85`, release `2026-12-05-account.22`. Main site pins at `vendor/bakugan_collection`; publishes `/baku/collection/`, `/baku/shared/`, `/baku/account-help/`. Shared backend sibling `bakugan_services`, source archives and Deckbuilder under same workspace parent. Read `AGENTS.md`, build/test/commit locally, advance site pin, owner pushes in order.
 
-The Clear-tab Toy Archive follow-up labels G1 variants with unknown fixed attribute in collection records, preserving an empty faction snapshot and the exact toy ID. No inventory or account schema changed. The G1 special-form update also preserves ordered dual attributes and searchable Trap secondary symbols separately from the primary faction; no account configuration changed.
+The Clear-tab Toy Archive follow-up labels G1 variants with unknown fixed attribute in collection records, preserving an empty faction snapshot and the exact toy ID. No inventory or account schema changed. The G1 special-form update also preserves ordered dual attributes and searchable Trap secondary symbols separately from the primary faction; no account configuration changed. The Elfin review adds searchable ordered attribute-wheel labels while retaining shell faction and exact IDs for all past and new wheel specimens.
 
 ## What exists
 
