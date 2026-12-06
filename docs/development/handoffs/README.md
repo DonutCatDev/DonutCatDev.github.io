@@ -22,12 +22,12 @@ The original goal was to grow the Card Archive into a suite of tools for cards, 
 | --- | --- | --- |
 | `S:/Project/donutcatdev.github.io` | Main site and pinned release assembly | `d325fa7` plus local package-review pin update |
 | `S:/Bakugan/website_stuff/bakugan_card_archive` | Card data and interface | `65d5263` |
-| `S:/Bakugan/website_stuff/bakugan_toy_archive` | Physical catalog | `f0599b1` / `2026-12-05-pilot.29` |
+| `S:/Bakugan/website_stuff/bakugan_toy_archive` | Physical catalog | `cd97a6d` / `2026-12-05-pilot.30` |
 | `S:/Bakugan/website_stuff/bakugan_collection` | Inventory, account config, shared lists and help | `a018e85` / `2026-12-05-account.22` |
 | `S:/Bakugan/website_stuff/bakugan_deckbuilder` | Deck editor and rules | `f668bb1` / `2026-12-05-deck.19` |
 | `S:/Bakugan/website_stuff/bakugan_services` | Worker API and D1 migrations | `5ccd316` |
 
-At the original handoff inspection the checkouts aligned with their tracking refs. The latest four-table review advances the Toy Archive, Collection Manager and Deckbuilder pins locally; check tracking refs before pushing. This describes local Git evidence, not a fresh production HTTP check. The previous chat deployed the navigation update to staging, verified all routes and pinned clients, and the owner subsequently pushed the main-site commit (as indicated by the tracking ref). Check deployment workflow status if live production behavior matters.
+At the original handoff inspection the checkouts aligned with their tracking refs. The latest treatment-wave review advances the Toy Archive pin locally; the preceding named table review also updated Collection Manager and Deckbuilder; check tracking refs before pushing. This describes local Git evidence, not a fresh production HTTP check. The previous chat deployed the navigation update to staging, verified all routes and pinned clients, and the owner subsequently pushed the main-site commit (as indicated by the tracking ref). Check deployment workflow status if live production behavior matters.
 
 ## Shared working convention
 

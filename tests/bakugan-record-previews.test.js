@@ -164,3 +164,10 @@ test('Elfin previews distinguish ordered attribute-wheel symbols from the source
  const toys=await load('../vendor/bakugan_toy_archive/public/data/toys.json');const records=projectRecords({cards:[]},toys),elfin=records.find(r=>r.id==='toy-1775');assert.equal(elfin.title,'Aquos Elfin');assert.deepEqual(elfin.facts.find(([k])=>k==='Attribute wheel'),['Attribute wheel','Aquos / Ventus / Darkus']);assert.deepEqual(elfin.facts.find(([k])=>k==='G-Power'),['G-Power','460']);
  const power=records.find(r=>r.id==='toy-1776');assert.equal(power.facts.some(([k])=>k==='G-Power'),false);assert.match(renderRecord(power,origin),/550 \/ 510 \/ 650 G/);
 });
+
+test('wave treatment previews preserve printed attribute, unknown Clear rework and supplemental source revision',async()=>{
+ const toys=await load('../vendor/bakugan_toy_archive/public/data/toys.json'),records=projectRecords({cards:[]},toys),find=id=>records.find(r=>r.id===id);
+ const camo=find('toy-1804');assert.equal(camo.title,'Ventus Helix Dragonoid');assert.equal(camo.revision,856291);assert.match(camo.facts.find(([k])=>k==='Physical detail')[1],/Black shell/);
+ const clear=find('toy-1832');assert.equal(clear.title,'Attribute unknown Cosmic Ingram');assert.equal(clear.revision,850162);assert.match(renderRecord(clear,origin),/Baku-Legacy rework/);
+ const pearl=find('toy-1853');assert.equal(pearl.title,'Darkus Ravenoid');assert.equal(pearl.revision,861235);assert.equal(pearl.facts.some(([k])=>k==='G-Power'),false);
+});
