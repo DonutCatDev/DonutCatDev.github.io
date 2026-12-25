@@ -12,7 +12,7 @@ Build and serve the assembled public site through HTTP:
 npm run preview
 ```
 
-Then open `http://127.0.0.1:8000`. Preview includes both standalone Bakugan archives and reproduces the GitHub Pages 404 handoff for direct SPA routes. It serves `_site/`, so private source files are not exposed. Restart preview after editing source files to rebuild the artifact.
+Then open `http://127.0.0.1:8000`. Preview includes both Bakugan archives, Collection Manager and Deckbuilder and reproduces the GitHub Pages 404 handoff for direct SPA routes. It serves `_site/`, so private source files are not exposed. Restart preview after editing source files to rebuild the artifact.
 
 ## Validation
 
@@ -29,7 +29,7 @@ Optional browser smoke checks use an installed Chromium browser (Edge is detecte
 npm run test:browser
 ```
 
-Set `BROWSER_PATH` if your browser is installed elsewhere. The runner uses a temporary profile, a loopback server, and ignored `test-results/` screenshots. It covers the main routes and the toy pilot's filters, keyboard details, navigation, failure/retry states, cleanup, and mobile layout; it does not assert that external spreadsheet services are available.
+Set `BROWSER_PATH` if your browser is installed elsewhere. The runner uses a temporary profile, a loopback server, and ignored `test-results/` screenshots. It covers site routes, archive filters, navigation, keyboard and mobile layouts, collection and deck workflows, and simulated account recovery. Live Discord, Worker and spreadsheet availability require separate checks.
 
 ## Structure
 
@@ -41,13 +41,15 @@ Set `BROWSER_PATH` if your browser is installed elsewhere. The runner uses a tem
 - `styles/main.css`: shared visual system.
 - `tests/`: unit tests using `node:test`.
 - `docs/development/`: engineering plans and audits.
-- `vendor/bakugan_card_archive/`: private submodule used to assemble the public Bakugan Card Archive.
-- `vendor/bakugan_toy_archive/`: pinned Toy Archive submodule.
+- `vendor/bakugan_card_archive/` supplies card printings and the shared archive stylesheet.
+- `vendor/bakugan_toy_archive/` supplies physical variants and reviewed card links.
+- `vendor/bakugan_collection/` supplies inventory, account controls, shared lists and help.
+- `vendor/bakugan_deckbuilder/` supplies deck construction, ownership checks and shared decks.
 
 ## Pages deployment
 
-GitHub Actions checks out the two archive submodules, validates the main site and builds a public-only artifact. Their `public/` directories are copied to `/baku/bakugan_card_archive/` and `/baku/bakugan-archive/`. Both workflows require the existing `BAKUGAN_ARCHIVE_TOKEN` Actions secret with read-only Contents access to the site and both archives.
+Run `git submodule update --init --recursive` after cloning or pulling the site. GitHub Actions checks out all four pinned frontend repositories. The existing `BAKUGAN_ARCHIVE_TOKEN` needs read access to the site and these dependencies. The separately deployed Bakugan Services Worker stays outside the Pages artifact.
 
-See [AGENTS.md](AGENTS.md) for detailed architecture, safety rules, change recipes, and the definition of done.
+Edit the independent sibling repositories. The [assembly manifest](scripts/dev/static-apps.js) defines public routes and validates release files. Changes to card catalog bytes require reviewing linked toy facts and refreshing the Toy Archive checksums. Commit and publish dependencies before publishing new site pins, with Card Archive before Toy Archive when both change. Verify the assembled site with `npm test`, `npm run lint`, `npm run build:pages` and `npm run test:browser`.
 
-The physical toy catalog pilot is maintained in the separate Toy Archive repository. Run `git submodule update --init --recursive` after cloning or pulling this site. To release a new toy version, generate its catalog and checksum manifest, validate and commit the toy repository, then advance the site's submodule pin. Push the toy commit before the site commit. [Submodule decision](docs/development/decisions/2026-11-24-toy-submodule.md)
+See the [suite handoffs](docs/development/handoffs/README.md) for coverage audits, photo review and pairing checks, and [AGENTS.md](AGENTS.md) for repository conventions.

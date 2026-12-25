@@ -33,7 +33,12 @@ async function until(action, description, timeout = 15000) {
     const deadline = Date.now() + timeout;
     while (Date.now() < deadline) {
         if (browserFailure) throw browserFailure;
-        const value = await action();
+        // Chromium can discard the previous execution context between navigation and its first readiness poll.
+        let value;
+        try { value = await action(); }
+        catch (error) {
+            if (error.message !== 'Inspected target navigated or closed') throw error;
+        }
         if (value) return value;
         await pause(80);
     }
@@ -49,7 +54,8 @@ function call(method, params = {}) {
     });
 }
 async function evaluate(expression) {
-    const response = await call('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    const response = await call('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
+        .catch(error => { throw new Error(error.message, { cause: error }); });
     if (response.exceptionDetails) throw new Error(response.exceptionDetails.exception?.description || response.exceptionDetails.text);
     return response.result.value;
 }
@@ -129,6 +135,15 @@ try {
     const cardTheme = await archiveTheme();
     const sharedStyles = await (await fetch(`${origin}/styles/bakugan-archive.css`)).text();
     assert.equal(sharedStyles, await (await fetch(`${origin}/baku/bakugan_card_archive/styles/main.css`)).text());
+    await navigate('/baku/bakugan_card_archive/?sort=checklist&imageStatus=Image+missing&view=images',
+        "Boolean(document.querySelector('#card-grid .image-placeholder'))");
+    assert.equal(await evaluate("document.querySelector('#sort').value"), 'checklist');
+    assert.equal(await evaluate("document.querySelector('#filter-imageStatus').value"), 'Image missing');
+    assert.equal(await evaluate("document.querySelectorAll('#card-grid img').length"), 0);
+    await evaluate("document.querySelector('#active-filters button').click()");
+    await until(() => evaluate("!new URLSearchParams(location.search).has('imageStatus')"), 'image filter cleared');
+    assert.equal(await evaluate("new URLSearchParams(location.search).get('sort')"), 'checklist');
+    passed('card checklist retains its sort while a linked missing-image filter is cleared');
     await navigate('/');
     await evaluate("document.querySelector('nav a[href=\"/bakugan/\"]').click()");
     await until(()=>evaluate("location.pathname==='/bakugan/'&&Boolean(document.querySelector('.hub-grid'))"),'main nav loads standalone Bakugan hub');

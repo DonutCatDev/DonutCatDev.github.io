@@ -1,6 +1,6 @@
 # Bakugan suite: fresh-chat handoffs
 
-**Snapshot: 2026-11-29.** These are targeted starting points for new development chats, not an alternative to the repositories' `AGENTS.md`, current source, or original decision records. Each file includes the relevant local checkout, shipped behavior, unresolved work, and an initial prompt. Open the relevant repository as the chat workspace and attach or reference the corresponding file. If work crosses tool boundaries, attach both relevant handoffs.
+Updated 2026-12-25. Read the relevant sibling’s `AGENTS.md` and `docs/context.md` alongside these historical handoffs. Earlier paths, deployment plans and counts reflect the dates of those handoffs.
 
 | Scope | Handoff |
 | --- | --- |
@@ -16,24 +16,23 @@
 
 ## How the projects fit together
 
-The original goal was to grow the Card Archive into a suite of tools for cards, physical toys, inventory, have/want/trade lists, virtual binders, sharing, and G1/G2 deck construction. The owner prioritized the searchable physical catalog first, requested matching visual design across the suite, and selected Cloudflare instead of Supabase for cost minimization. All frontend tools have usable guest modes; online access is an invite-only pilot, not public registration.
+Use the independent checkouts under `website_stuff/`. From `donutcatdev-github-io`, run `git submodule status` for the four frontend pins. The site assembles their public files and checks the Toy Archive’s reference to the exact card catalog. Services deploys independently. Collection selects public account access, consistent with the December 3 rollout in `bakugan_services/docs/production-rollout.md`. Completion of sign-in by a previously unapproved user still needs confirmation.
 
-| Local checkout | Role | Baseline / latest locally advanced dependency pin |
-| --- | --- | --- |
-| `S:/Project/donutcatdev.github.io` | Main site and pinned release assembly | `d325fa7` plus local package-review pin update |
-| `S:/Bakugan/website_stuff/bakugan_card_archive` | Card data and interface | `65d5263` |
-| `S:/Bakugan/website_stuff/bakugan_toy_archive` | Physical catalog | `cd97a6d` / `2026-12-05-pilot.30` |
-| `S:/Bakugan/website_stuff/bakugan_collection` | Inventory, account config, shared lists and help | `a018e85` / `2026-12-05-account.22` |
-| `S:/Bakugan/website_stuff/bakugan_deckbuilder` | Deck editor and rules | `f668bb1` / `2026-12-05-deck.19` |
-| `S:/Bakugan/website_stuff/bakugan_services` | Worker API and D1 migrations | `5ccd316` |
+| Sibling | Start here |
+| --- | --- |
+| `bakugan_card_archive` | Run `npm run audit:coverage` and see `docs/coverage.md`. Check printed footers before assigning numbers. Checklist sort groups runs and the Card image filter isolates missing links. |
+| `bakugan_toy_archive` | Run `npm run audit:photos` and see `docs/pilot-photo-review.md`. Match the exact specimen and verify credit and reuse terms. Never infer a variant from an adjacent photo. |
+| `bakugan_collection` | Check both guest and account inventory against stable printing and variant IDs. Preserve notes and binder membership across imports. |
+| `bakugan_deckbuilder` | Run `npm run check:pairings` against both sibling catalogs. Review changed IDs even when counts stay constant. |
+| `bakugan_services` | Run offline SQLite and synthetic identity tests. Use `docs/contract.md` for API changes and `docs/support-recovery.md` for recovery. |
 
-At the original handoff inspection the checkouts aligned with their tracking refs. The latest treatment-wave review advances the Toy Archive pin locally; the preceding named table review also updated Collection Manager and Deckbuilder; check tracking refs before pushing. This describes local Git evidence, not a fresh production HTTP check. The previous chat deployed the navigation update to staging, verified all routes and pinned clients, and the owner subsequently pushed the main-site commit (as indicated by the tracking ref). Check deployment workflow status if live production behavior matters.
+For card corrections, check the Card Archive diff first, then verify ordinary, Fusion and support links and regenerate the Toy Archive catalog and release manifest. Run the Deckbuilder pairing check before advancing pins together. The December 25 review corrected Helix Dragonoid (`wiki-1840`, 29/48a) and Random Spark (`wiki-2408`, 38/48f) from their scans. Both retain their IDs and source-listed numbers. Neither correction adds a new printing.
 
 ## Shared working convention
 
 - Inspect repository instructions and Git status first; preserve unrelated work. Work in independent source checkouts, not generated `_site`/`_site-staging` or detached vendor submodules.
 - Complete changes, rebuild the relevant release, run tests and lint, then make focused local commits in affected repositories. If several repos change, commit dependencies first and then the main site's pins. The owner manually pushes dependency repos first, main site last. Do not silently push or publish production.
-- Use the existing isolated staging deployment for acceptance; staging deployments were explicitly authorized in the conversation. Production provisioning already occurred with separate authorization for invite-only pilot access. Do not interpret that as approval to open public registration, change billing, move DNS, provision unrelated resources, or deploy arbitrary production updates.
+- Check current authorization before any hosted staging or production action. Historical approvals describe previous releases.
 - Retain stable IDs, existing public links, guest/account isolation, safe DOM rendering and accessibility. Do not commit credentials, provider subject IDs, user backups, local databases, raw captures or generated reports.
 - Have fresh chats verify changed facts from current source and deployed targets as needed. Older README/decision wording may describe a previous milestone: latest code and dated rollout updates take precedence.
 
