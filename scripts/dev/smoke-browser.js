@@ -1032,7 +1032,12 @@ try {
     const deckSave=async action=>{const before=(await savedLibrary())?.revision||0;await action();await until(async()=>((await savedLibrary())?.revision||0)>before,'deck autosave');await until(()=>evaluate("!document.querySelector('[data-form=create] button').disabled"),'deck save controls ready');};
     const createDeckUI=(title,profile)=>deckSave(()=>evaluate(`(() => {const f=document.querySelector('form[data-form=create]');f.elements.title.value=${JSON.stringify(title)};f.elements.format.value=${JSON.stringify(profile)};f.requestSubmit()})()`));
     const browseDeck=async zone=>evaluate(`(() => {const s=document.getElementById('deck-add-zone');s.value=${JSON.stringify(zone)};s.dispatchEvent(new Event('change',{bubbles:true}))})()`);
-    async function addDeckItem(id){await evaluate(`(() => {const q=document.getElementById('deck-search');q.value=${JSON.stringify(id)};q.dispatchEvent(new Event('input',{bubbles:true}))})()`);await deckSave(()=>evaluate(`document.querySelector('.deck-results button[data-id=${JSON.stringify(id)}]').click()`));}
+    async function addDeckItem(id) {
+        const button = `document.querySelector('.deck-results button[data-id=${JSON.stringify(id)}]')`;
+        await evaluate(`(() => {const q=document.getElementById('deck-search');q.value=${JSON.stringify(id)};q.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+        await until(() => evaluate(`${button}?.disabled === false`), `available deck result for ${id}`);
+        await deckSave(() => evaluate(`${button}.click()`));
+    }
     await createDeckUI('G1 browser fixture','g1-nv-basic-v1');assert.deepEqual(await archiveTheme(),cardTheme);
     await browseDeck('team');for(const id of ['toy-0001','toy-0002','toy-0001'])await addDeckItem(id);
     await browseDeck('gate');for(const id of ['wiki-901','wiki-854','wiki-7905'])await addDeckItem(id);
