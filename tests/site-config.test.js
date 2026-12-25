@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-import { getRouteDetails, sections } from '../scripts/site-config.js';
+import { getRouteDetails, sections, SITE_ORIGIN } from '../scripts/site-config.js';
 
 test('every configured route has complete unique metadata', () => {
     const paths = ['/'];
@@ -21,30 +21,34 @@ test('every configured route has complete unique metadata', () => {
         assert.ok(route.description, `${path} should have a description`);
     });
 });
-test('the sitemap includes every indexable canonical route and omits the pilot', async () => {
+
+test('the sitemap lists each indexable canonical route exactly once', async () => {
     const sitemap = await readFile(new URL('../sitemap.xml', import.meta.url), 'utf8');
-    const expected = ['/'];
+    const expected = [SITE_ORIGIN + '/'];
     for (const [sectionKey, section] of Object.entries(sections)) {
-        expected.push((section.landingRoute || section.route)+(section.type==='static'?'/':''));
-        Object.entries(section.subpages).forEach(([key, page]) => {
-            if (page.indexable !== false) expected.push(`/${sectionKey}/${key}${page.type==='static'?'/':''}`);
-        });
+        const landing = section.landingRoute || section.route;
+        expected.push(SITE_ORIGIN + landing + (section.type === 'static' ? '/' : ''));
+        for (const [key, page] of Object.entries(section.subpages)) {
+            if (page.indexable === false) continue;
+            expected.push(`${SITE_ORIGIN}/${sectionKey}/${key}${page.type === 'static' ? '/' : ''}`);
+        }
     }
 
-    expected.forEach((path) => {
-        const url = `https://donutcat.org${path}`;
-        assert.match(sitemap, new RegExp(`<loc>${url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc>`));
+    const xml = sitemap.replace(/<!--[\s\S]*?-->/g, '');
+    const entries = [...xml.matchAll(/<url\b[^>]*>([\s\S]*?)<\/url>/g)];
+    const locations = entries.map(([, entry], index) => {
+        const matches = [...entry.matchAll(/<loc>([^<]*)<\/loc>/g)];
+        assert.equal(matches.length, 1, `expected one location in URL ${index + 1}`);
+        return matches[0][1].trim();
     });
-    assert.equal(getRouteDetails('/baku/bakugan-archive').indexable, false);
-    assert.doesNotMatch(sitemap, /<loc>https:\/\/donutcat\.org\/baku\/bakugan-archive\/?<\/loc>/);
-    assert.equal(getRouteDetails('/baku/collection').indexable, false);
-    assert.doesNotMatch(sitemap, /<loc>https:\/\/donutcat\.org\/baku\/collection\/?<\/loc>/);
-    assert.equal(getRouteDetails('/baku/shared').indexable, false);
-    assert.doesNotMatch(sitemap, /<loc>https:\/\/donutcat\.org\/baku\/shared\/?<\/loc>/);
-    assert.equal(getRouteDetails('/baku/deckbuilder').indexable, false);
-    assert.equal(getRouteDetails('/baku').standalone,true);
-    assert.equal(getRouteDetails('/baku').path,'/bakugan');
-    assert.equal(getRouteDetails('/bakugan').path,'/bakugan');
-    assert.doesNotMatch(sitemap,/<loc>https:\/\/donutcat\.org\/baku\/?<\/loc>/);
-    assert.doesNotMatch(sitemap, /<loc>https:\/\/donutcat\.org\/baku\/deckbuilder\/?<\/loc>/);
+    assert.deepEqual(locations.sort(), expected.sort());
+});
+
+test('Bakugan aliases and non-indexable pages retain their routing policy', () => {
+    for (const key of ['bakugan-archive', 'collection', 'shared', 'deckbuilder', 'account-help']) {
+        assert.equal(getRouteDetails(`/baku/${key}`).indexable, false, key);
+    }
+    assert.equal(getRouteDetails('/baku').standalone, true);
+    assert.equal(getRouteDetails('/baku').path, '/bakugan');
+    assert.equal(getRouteDetails('/bakugan').path, '/bakugan');
 });
