@@ -21,12 +21,19 @@ Use the independent checkouts under `website_stuff/`. From `donutcatdev-github-i
 | Sibling | Start here |
 | --- | --- |
 | `bakugan_card_archive` | Run `npm run audit:coverage` and see `docs/coverage.md`. Check printed footers before assigning numbers. Checklist sort groups runs and the Card image filter isolates missing links. |
-| `bakugan_toy_archive` | Run `npm run audit:photos` and see `docs/pilot-photo-review.md`. Match the exact specimen and verify credit and reuse terms. Never infer a variant from an adjacent photo. |
+| `bakugan_toy_archive` | Run `npm run audit:photos` and see `docs/pilot-photo-review.md`. Check the legacyFiles groups in the generated report for filenames shared by multiple variants. Verify the exact specimen, credit and reuse terms before linking a photo. |
 | `bakugan_collection` | Check both guest and account inventory against stable printing and variant IDs. Preserve notes and binder membership across imports. |
 | `bakugan_deckbuilder` | Run `npm run check:pairings` against both sibling catalogs. Review changed IDs even when counts stay constant. |
 | `bakugan_services` | Run offline SQLite and synthetic identity tests. Use `docs/contract.md` for API changes and `docs/support-recovery.md` for recovery. |
 
 For card corrections, check the Card Archive diff first, then verify ordinary, Fusion and support links and regenerate the Toy Archive catalog and release manifest. Run the Deckbuilder pairing check before advancing pins together. The December 25 review corrected Helix Dragonoid (`wiki-1840`, 29/48a) and Random Spark (`wiki-2408`, 38/48f) from their scans. Both retain their IDs and source-listed numbers. Neither correction adds a new printing.
+
+## Cross-app checks for the December 25 release
+
+- Open `/baku/bakugan_card_archive/?cardSeries=1-48n&sort=checklist`. The full archive covers 45 of 48 numbered positions. Positions 33–35 have no matching number. The three records with other numbering are excluded. Confirm a physical printing before treating an empty position as a missing card.
+- Open `/baku/collection/?kind=toy&item=toy-0001` in a test profile. Record two owned copies. Switching to Missing should show zero results while ownership stays at one of one. Unmatched snapshots never increase the total.
+- In a G2 all-seasons Fusion deck, search for `toy-1206` under Manual candidates only. Compare the linked Character printing before adding the toy. Previewing a printing must leave the team unchanged. Check `toy-1016` under No candidate.
+- Run `npm run test:browser` from the site for these checks with synthetic data. Services has a separate local deletion and re-registration drill under `npm run test:runtime` in its own checkout.
 
 ## Shared working convention
 

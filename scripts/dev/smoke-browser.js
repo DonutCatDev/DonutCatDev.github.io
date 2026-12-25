@@ -144,6 +144,11 @@ try {
     await until(() => evaluate("!new URLSearchParams(location.search).has('imageStatus')"), 'image filter cleared');
     assert.equal(await evaluate("new URLSearchParams(location.search).get('sort')"), 'checklist');
     passed('card checklist retains its sort while a linked missing-image filter is cleared');
+    await navigate('/baku/bakugan_card_archive/?cardSeries=1-48n&sort=checklist',
+        "document.querySelector('#series-coverage')?.textContent.includes('45 of 48')");
+    assert.match(await evaluate("document.querySelector('#series-coverage').innerText"), /33, 34, 35.*\(3\) are excluded/);
+    assert.equal(await evaluate("document.querySelector('#filter-cardSeries').value"), '1-48n');
+    passed('linked numbered series separates missing positions from excluded suffixes');
     await navigate('/');
     await evaluate("document.querySelector('nav a[href=\"/bakugan/\"]').click()");
     await until(()=>evaluate("location.pathname==='/bakugan/'&&Boolean(document.querySelector('.hub-grid'))"),'main nav loads standalone Bakugan hub');
@@ -162,7 +167,7 @@ try {
     assert.equal(await evaluate("document.querySelectorAll('.toy-tile').length"), 12);
     assert.equal(await evaluate("document.querySelector('meta[name=robots]').content"), 'noindex,follow');
     assert.equal(await evaluate("document.querySelector('h1').textContent"), 'Bakugan Toy Archive');
-    await evaluate('history.back()');
+    await evaluate('setTimeout(() => history.back(), 0)');
     await until(() => evaluate("location.pathname === '/bakugan/' && document.querySelector('.hub-grid')"), 'Back restores standalone hub');
     await evaluate('history.forward()'); await readyCatalog();
     assert.equal(await evaluate("document.querySelectorAll('script[src$=\"bootstrap.js\"]').length"), 1);
@@ -194,7 +199,7 @@ try {
     await call('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
     await until(() => evaluate("!document.querySelector('dialog').open"), 'Escape closes details');
     assert.equal(await evaluate('document.activeElement.dataset.item'), 'toy-0004');
-    await evaluate('history.back()');
+    await evaluate('setTimeout(() => history.back(), 0)');
     await until(() => evaluate("document.querySelector('dialog').open"), 'Back restores details');
     await evaluate('history.forward()');
     await until(() => evaluate("!document.querySelector('dialog').open"), 'Forward closes details');
@@ -435,7 +440,7 @@ try {
     assert.match(await evaluate("document.querySelector('#card-dialog').textContent"), /Hydorous Ultra/);
     await until(() => evaluate("Boolean(document.querySelector('#card-dialog .record-share-controls a'))"), 'card record share controls');
     assert.equal(await evaluate("document.querySelector('#card-dialog .record-share-controls a').pathname"), '/baku/card/wiki-279791/');
-    await evaluate('history.back()');
+    await evaluate('setTimeout(() => history.back(), 0)');
     await until(() => evaluate("location.pathname === '/baku/bakugan-archive/' && Boolean(document.querySelector('dialog')?.open)"), 'Back restores toy details');
     passed('reviewed paired cores and exact Character Card link survive cross-archive navigation');
     for (const path of ['/baku/card/wiki-279791/','/baku/toy/toy-0043/']) {
@@ -604,6 +609,7 @@ try {
     passed('collection manager route, shared theme, migration preview, activation and original legacy preservation');
 
     await navigate('/baku/collection/?kind=toy&item=toy-0001'); await readyCollection();
+    assert.match(await evaluate("document.querySelector('#inventory-scope').innerText"), /Toy variants owned: 0 of 1/);
     assert.match(await evaluate("document.querySelector('#inventory-result-count').textContent"), /^1 matching items/);
     await evaluate("(() => { const f=document.querySelector('form[data-form=quantities]'); f.elements.owned.value='2'; f.elements.wanted.value='3'; f.elements.offered.value='1'; f.elements.notes.value='Private fixture note'; f.requestSubmit(); })()");
     const sharedItem = (key) => `JSON.parse(localStorage.getItem(${JSON.stringify(sharedKey)})).items.find(item => item.key === ${JSON.stringify(key)})`;
@@ -623,6 +629,11 @@ try {
     assert.equal(await evaluate("document.querySelector('form[data-form=quantities] input[name=owned]').value"), '2');
     assert.equal(await evaluate("document.getElementById('inventory-status').value"),'offered','Collection history restores the filter on actual reload');
     assert.equal(await evaluate("document.getElementById('inventory-search').value"),'toy-0001');
+    assert.match(await evaluate("document.querySelector('#inventory-scope').innerText"), /Toy variants owned: 1 of 1/);
+    await evaluate("document.getElementById('inventory-status').value='missing'; document.getElementById('inventory-status').dispatchEvent(new Event('change',{bubbles:true}))");
+    assert.match(await evaluate("document.querySelector('#inventory-result-count').textContent"), /^0 matching items/);
+    assert.match(await evaluate("document.querySelector('#inventory-scope').innerText"), /Toy variants owned: 1 of 1/);
+    passed('collection progress counts distinct variants across lists even with no matching rows');
     passed('independent toy ownership, wants, trade offers and multiple binder memberships persist on refresh');
 
     await navigate('/baku/collection/?kind=card&item=wiki-279791'); await readyCollection();
@@ -646,7 +657,7 @@ try {
     assert.equal(await evaluate("document.querySelector('dialog a[href*=\"/baku/collection/\"]').getAttribute('href')"), '/baku/collection/?kind=toy&item=toy-0001');
     await evaluate("document.querySelector('dialog a[href*=\"/baku/collection/\"]').click()"); await readyCollection();
     assert.equal(await evaluate("document.querySelector('form[data-form=quantities] input[name=owned]').value"), '2');
-    await evaluate('history.back()'); await until(() => evaluate("location.pathname === '/baku/bakugan-archive/' && Boolean(document.querySelector('dialog')?.open)"), 'Back restores exact toy variant');
+    await evaluate('setTimeout(() => history.back(), 0)'); await until(() => evaluate("location.pathname === '/baku/bakugan-archive/' && Boolean(document.querySelector('dialog')?.open)"), 'Back restores exact toy variant');
     passed('exact toy variant handoff and Back navigation preserve shared quantities');
 
     await navigate('/baku/collection/?kind=toy&item=toy-0001'); await readyCollection();
@@ -963,9 +974,9 @@ try {
     await evaluate("(() => {const f=document.querySelector('[aria-label=\"Open shared link\"]');f.elements.link.value='44444444-4444-4444-8444-444444444444';f.requestSubmit()})()");
     await until(()=>evaluate("document.querySelector('#shared-list').textContent.includes('List unavailable')"),'unknown share link recovery');
     assert.equal(await evaluate("Boolean(document.querySelector('.snapshot-share-panel'))"),false);
-    await evaluate('history.back()');await until(()=>evaluate("Boolean(document.querySelector('.shared-entry'))"),'Back restores previous shared snapshot');
+    await evaluate('setTimeout(() => history.back(), 0)');await until(()=>evaluate("Boolean(document.querySelector('.shared-entry'))"),'Back restores previous shared snapshot');
     await evaluate('history.forward()');await until(()=>evaluate("document.querySelector('#shared-list').textContent.includes('List unavailable')"),'Forward restores unavailable share');
-    await evaluate('history.back()');await until(()=>evaluate("Boolean(document.querySelector('.shared-entry'))"),'Back restores valid snapshot again');
+    await evaluate('setTimeout(() => history.back(), 0)');await until(()=>evaluate("Boolean(document.querySelector('.shared-entry'))"),'Back restores valid snapshot again');
     await call('Emulation.setDeviceMetricsOverride',{width:320,height:800,deviceScaleFactor:1,mobile:true});
     assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
     await evaluate("document.querySelector('[aria-label=\"Published list\"]').scrollIntoView({block:'start',behavior:'instant'})");
@@ -1180,6 +1191,22 @@ try {
 
     await navigate('/baku/deckbuilder/');await until(()=>evaluate("document.querySelector('[aria-label=\"Catalog status\"]')?.textContent.includes('1,853 toy variants')"),'manual Character catalog loaded');
     await createDeckUI('Manual Character browser fixture','g2-all-seasons-fusion-v1');await browseDeck('team');
+    const filterPairing = value => evaluate(`(() => {
+        const select = document.querySelector('#deck-pairing');
+        select.value = ${JSON.stringify(value)};
+        select.dispatchEvent(new Event('change', {bubbles:true}));
+        return document.querySelectorAll('.deck-results [data-action=add-toy]').length;
+    })()`);
+    await searchTeam('toy-1206');
+    assert.equal(await filterPairing('verified'), 0);
+    assert.equal(await filterPairing('manual'), 1);
+    await evaluate("document.querySelector('.deck-results details summary').click()");
+    assert.match(await evaluate("document.querySelector('.deck-results details[open] a').href"), /wiki-301882/);
+    await searchTeam('toy-1016');
+    assert.equal(await filterPairing('none'), 1);
+    await filterPairing('');
+    assert.equal((await activeDeck()).team.length, 0);
+    passed('pairing filters and Character preview leave the team unchanged');
     for(const id of ['toy-0019','toy-0020','toy-1206'])await addDeckItem(id);
     assert.equal((await activeDeck()).team[2].cardId,null);
     const charSelect="document.querySelector('[data-team-index=\"2\"]')";
