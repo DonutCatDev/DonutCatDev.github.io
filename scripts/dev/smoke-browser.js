@@ -444,8 +444,11 @@ try {
     await until(() => evaluate("location.pathname === '/baku/bakugan-archive/' && Boolean(document.querySelector('dialog')?.open)"), 'Back restores toy details');
     passed('reviewed paired cores and exact Character Card link survive cross-archive navigation');
     await navigate('/baku/bakugan-archive/?item=toy-1297', "document.querySelectorAll('dialog .toy-character-link').length === 2");
+    assert.match(await evaluate("document.querySelector('dialog .toy-photo figcaption').textContent"), /The Bakugan Wiki/);
+    assert.equal(await evaluate("new URL(document.querySelector('dialog .toy-photo a').href).hostname"), 'bakugan.wiki');
     await evaluate("document.querySelector('dialog .toy-character-link[data-card-id=wiki-297756]').click()");
     await until(() => evaluate("Boolean(document.querySelector('#card-dialog[open] .matched-toy[data-variant-id=toy-1297]'))"), 'Fusion front links to physical variant');
+    assert.match(await evaluate("document.querySelector('#card-dialog .matched-toy').textContent"), /The Bakugan Wiki/);
     const flip = "document.querySelector('#card-dialog .fusion-flip')";
     assert.equal(await evaluate(flip + '.dataset.targetId'), 'wiki-297755');
     await evaluate(flip + '.click()');

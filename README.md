@@ -58,4 +58,4 @@ See the [suite handoffs](docs/development/handoffs/README.md) for coverage audit
 
 Run `npm run preview:photos -- /absolute/path/to/private/photos` with original PNGs named by variant ID, for example `toy-1297.png`. Open the printed loopback URL. Hover or focus the toy link, follow it to the physical variant and compare both Character printings. Use the flip button to change the active card face.
 
-The preview checks the source filename against the variant record and the file digest against the reviewed lead. Only matched candidates are served in memory. The production artifact stays unchanged and online accounts are disabled in the preview. These images require a separate identity, credit and reuse review before promotion to the Toy Archive manifest.
+The preview checks the source filename against the variant record and the file digest against the reviewed lead. The preview can substitute a local copy of a linked Wiki image or display a pending candidate. It serves the files in memory, preserves existing attribution and disables online accounts. Production uses the URLs in the Toy Archive manifest.
