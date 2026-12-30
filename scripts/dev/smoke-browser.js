@@ -444,6 +444,8 @@ try {
     await until(() => evaluate("location.pathname === '/baku/bakugan-archive/' && Boolean(document.querySelector('dialog')?.open)"), 'Back restores toy details');
     passed('reviewed paired cores and exact Character Card link survive cross-archive navigation');
     for (const [id, file] of [
+        ['toy-0006', 'B1_Aquos_Delta_Dragonoid_350_Gs.jpg'],
+        ['toy-0013', 'B1_Darkus_Delta_Dragonoid_370_Gs.jpg'],
         ['toy-0589', 'Pearl_Pyrus_Robotallion.jpg'],
         ['toy-0057', 'Pyrus_Dragonoid_BAA_(Open).png'],
         ['toy-1365', 'BLE_Aquos_Ventus_Garganoid_x_Webam_(Open).png']
@@ -452,6 +454,9 @@ try {
         const source = await evaluate("document.querySelector('dialog .toy-photo a').href");
         assert.equal(decodeURIComponent(source), 'https://bakugan.wiki/wiki/File:' + file);
     }
+    await navigate('/baku/bakugan-archive/?item=toy-0009', "Boolean(document.querySelector('dialog[open] .toy-photo figcaption'))");
+    assert.match(await evaluate("document.querySelector('dialog .toy-photo figcaption').textContent"), /BakuColle/);
+    assert.equal(await evaluate("document.querySelector('dialog .toy-photo a').href"), 'http://bakucolle.com/archives/6816923.html');
     await navigate('/baku/bakugan-archive/?item=toy-0588', "Boolean(document.querySelector('dialog[open]'))");
     assert.equal(await evaluate("document.querySelector('dialog .toy-photo')"), null);
     passed('exact Wiki photos distinguish series and Fusion releases and stay off the other Robotallion power');
@@ -558,10 +563,10 @@ try {
     await call('Fetch.disable'); intercept = null;
     passed('valid empty catalog state');
 
-    // Synthetic metadata/photos exercise future reviewed entries without publishing them.
+    // Keep synthetic gallery counts independent of the current production photos.
     const evidenceFixture = JSON.parse(await readFile(join(root, 'baku/bakugan-archive/data/toys.json'), 'utf8'));
     for (const variant of evidenceFixture.variants) variant.evidence = { sourceId: variant.evidence.sourceId, locator: variant.evidence.locator, reviewStatus: 'source-transcribed' };
-    for (const variant of evidenceFixture.variants) variant.releaseIds = [];
+    for (const variant of evidenceFixture.variants) { variant.releaseIds = []; variant.image = null; }
     evidenceFixture.releases = [];
     for (const profile of evidenceFixture.profiles) { profile.compatibility = 'unverified'; profile.bakuCores = null; profile.cardPrintingIds = []; delete profile.linkEvidence; }
     evidenceFixture.cardPrintings = []; evidenceFixture.fusionProfiles = []; evidenceFixture.supportCardLinks = []; evidenceFixture.cardCatalog = null;
