@@ -457,6 +457,9 @@ try {
     await navigate('/baku/bakugan-archive/?item=toy-0009', "Boolean(document.querySelector('dialog[open] .toy-photo figcaption'))");
     assert.match(await evaluate("document.querySelector('dialog .toy-photo figcaption').textContent"), /BakuColle/);
     assert.equal(await evaluate("document.querySelector('dialog .toy-photo a').href"), 'http://bakucolle.com/archives/6816923.html');
+    await navigate('/baku/bakugan-archive/?item=toy-1823', "Boolean(document.querySelector('dialog[open] .toy-photo figcaption'))");
+    assert.equal(await evaluate("document.querySelector('dialog .toy-photo a').href"), 'http://bakucolle.com/archives/20336441.html');
+    assert.match(await evaluate("document.querySelector('dialog .toy-photo figcaption a:last-of-type').href"), /\/e4c4779b\.jpg$/);
     await navigate('/baku/bakugan-archive/?item=toy-0588', "Boolean(document.querySelector('dialog[open]'))");
     assert.equal(await evaluate("document.querySelector('dialog .toy-photo')"), null);
     passed('exact Wiki photos distinguish series and Fusion releases and stay off the other Robotallion power');
