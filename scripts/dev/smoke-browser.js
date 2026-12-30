@@ -443,6 +443,18 @@ try {
     await evaluate('setTimeout(() => history.back(), 0)');
     await until(() => evaluate("location.pathname === '/baku/bakugan-archive/' && Boolean(document.querySelector('dialog')?.open)"), 'Back restores toy details');
     passed('reviewed paired cores and exact Character Card link survive cross-archive navigation');
+    for (const [id, file] of [
+        ['toy-0589', 'Pearl_Pyrus_Robotallion.jpg'],
+        ['toy-0057', 'Pyrus_Dragonoid_BAA_(Open).png'],
+        ['toy-1365', 'BLE_Aquos_Ventus_Garganoid_x_Webam_(Open).png']
+    ]) {
+        await navigate('/baku/bakugan-archive/?item=' + id, "Boolean(document.querySelector('dialog[open] .toy-photo figcaption'))");
+        const source = await evaluate("document.querySelector('dialog .toy-photo a').href");
+        assert.equal(decodeURIComponent(source), 'https://bakugan.wiki/wiki/File:' + file);
+    }
+    await navigate('/baku/bakugan-archive/?item=toy-0588', "Boolean(document.querySelector('dialog[open]'))");
+    assert.equal(await evaluate("document.querySelector('dialog .toy-photo')"), null);
+    passed('exact Wiki photos distinguish series and Fusion releases and stay off the other Robotallion power');
     await navigate('/baku/bakugan-archive/?item=toy-1297', "document.querySelectorAll('dialog .toy-character-link').length === 2");
     assert.match(await evaluate("document.querySelector('dialog .toy-photo figcaption').textContent"), /The Bakugan Wiki/);
     assert.equal(await evaluate("new URL(document.querySelector('dialog .toy-photo a').href).hostname"), 'bakugan.wiki');
