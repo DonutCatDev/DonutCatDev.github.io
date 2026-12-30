@@ -96,7 +96,7 @@ test('the deckbuilder release resolves real pinned fixtures for all seven G1 and
     aa=validateDeck({...aa,cores:requiredCores(aa,catalog).cores});assert.deepEqual(aa.cores,{Fist:3,'Flaming Fist':0,Shield:3,'Magic Shield':0,Helix:0});
     assert.equal(validateConstruction(aa,catalog).state,'checks-passed');
     assert.equal(validateConstruction({...aa,formatId:'g2-bp-tcg-v1'},catalog).state,'incomplete');
-    assert.equal([...catalog.toys.values()].filter(toy=>!toy.kind&&toy.choices.length).length,633);
+    assert.equal([...catalog.toys.values()].filter(toy=>!toy.kind&&toy.choices.length).length,641);
     assert.deepEqual(catalog.toys.get('toy-1059').choices.map(choice=>choice.cardId),['wiki-298101']);
     assert.deepEqual(catalog.toys.get('toy-1235').choices.map(choice=>choice.cardId),['wiki-304586']);
     assert.deepEqual(catalog.toys.get('toy-1096').choices.map(choice=>choice.cardId),['wiki-300520','wiki-302480']);
@@ -127,7 +127,7 @@ test('the deckbuilder release resolves real pinned fixtures for all seven G1 and
     assert.ok(validateConstruction(noFusion,catalog).issues.some(i=>i.id==='synergy.fusion-team'&&i.severity==='warning'));
     assert.equal(validateConstruction(noFusion,catalog).state,'checks-passed');
     const unlinked=[...catalog.toys.values()].filter(toy=>toy.generation==='G2'&&!toy.kind&&!toy.choices.length);
-    assert.equal(unlinked.length,150);assert.equal(unlinked.filter(toy=>toy.manualChoices.length).length,146);
+    assert.equal(unlinked.length,142);assert.equal(unlinked.filter(toy=>toy.manualChoices.length).length,138);
     const diamond=catalog.toys.get('toy-0049');assert.deepEqual(diamond.manualChoices.map(choice=>choice.cardId),['wiki-279824']);
     // Regression: the three reported Diamond treatments use their ordinary
     // Character rather than the included Diamond Evo; the series metadata is fixed.

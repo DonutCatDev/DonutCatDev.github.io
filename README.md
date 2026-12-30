@@ -53,3 +53,9 @@ Run `git submodule update --init --recursive` after cloning or pulling the site.
 Edit the independent sibling repositories. The [assembly manifest](scripts/dev/static-apps.js) defines public routes and validates release files. Changes to card catalog bytes require reviewing linked toy facts and refreshing the Toy Archive checksums. Commit and publish dependencies before publishing new site pins, with Card Archive before Toy Archive when both change. Verify the assembled site with `npm test`, `npm run lint`, `npm run build:pages` and `npm run test:browser`.
 
 See the [suite handoffs](docs/development/handoffs/README.md) for coverage audits, photo review and pairing checks, and [AGENTS.md](AGENTS.md) for repository conventions.
+
+### Local Fusion photo review
+
+Run `npm run preview:photos -- /absolute/path/to/private/photos` with original PNGs named by variant ID, for example `toy-1297.png`. Open the printed loopback URL. Hover or focus the toy link, follow it to the physical variant and compare both Character printings. Use the flip button to change the active card face.
+
+The preview checks the source filename against the variant record and the file digest against the reviewed lead. Only matched candidates are served in memory. The production artifact stays unchanged and online accounts are disabled in the preview. These images require a separate identity, credit and reuse review before promotion to the Toy Archive manifest.

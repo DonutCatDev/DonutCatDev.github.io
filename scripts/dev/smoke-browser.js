@@ -431,11 +431,11 @@ try {
     assert.match(await evaluate('document.title'), /Aquos Hydorous/);
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Shield \+ Shield/);
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Format legality has not been checked/);
-    assert.equal(await evaluate("document.querySelector('dialog a[href*=bakugan_card_archive]').getAttribute('href')"), '/baku/bakugan_card_archive/?q=wiki-279791');
+    assert.equal(await evaluate("document.querySelector('dialog a[href*=bakugan_card_archive]').getAttribute('href')"), '/baku/bakugan_card_archive/?q=wiki-279791&card=wiki-279791');
     await evaluate("document.querySelector('dialog a[href*=bakugan_card_archive]').click()");
     await until(() => evaluate("document.querySelectorAll('#card-grid .card-result').length === 1"), 'exact matched card printing');
     assert.equal(await evaluate("new URLSearchParams(location.search).get('q')"), 'wiki-279791');
-    await evaluate("document.querySelector('#card-grid .card-result').click()");
+    await until(() => evaluate("Boolean(document.querySelector('#card-dialog[open] .matched-toy[data-variant-id=toy-0043]'))"), 'reverse Hydorous link');
     assert.match(await evaluate("document.querySelector('#card-dialog').textContent"), /Shield, Shield/);
     assert.match(await evaluate("document.querySelector('#card-dialog').textContent"), /Hydorous Ultra/);
     await until(() => evaluate("Boolean(document.querySelector('#card-dialog .record-share-controls a'))"), 'card record share controls');
@@ -443,6 +443,18 @@ try {
     await evaluate('setTimeout(() => history.back(), 0)');
     await until(() => evaluate("location.pathname === '/baku/bakugan-archive/' && Boolean(document.querySelector('dialog')?.open)"), 'Back restores toy details');
     passed('reviewed paired cores and exact Character Card link survive cross-archive navigation');
+    await navigate('/baku/bakugan-archive/?item=toy-1297', "document.querySelectorAll('dialog .toy-character-link').length === 2");
+    await evaluate("document.querySelector('dialog .toy-character-link[data-card-id=wiki-297756]').click()");
+    await until(() => evaluate("Boolean(document.querySelector('#card-dialog[open] .matched-toy[data-variant-id=toy-1297]'))"), 'Fusion front links to physical variant');
+    const flip = "document.querySelector('#card-dialog .fusion-flip')";
+    assert.equal(await evaluate(flip + '.dataset.targetId'), 'wiki-297755');
+    await evaluate(flip + '.click()');
+    assert.equal(await evaluate("new URLSearchParams(location.search).get('card')"), 'wiki-297755');
+    assert.equal(await evaluate(flip + '.dataset.targetId'), 'wiki-297756');
+    assert.equal(await evaluate("document.querySelector('#card-dialog .matched-toy').dataset.variantId"), 'toy-1297');
+    await evaluate("document.querySelector('#card-dialog .matched-toy').click()");
+    await until(() => evaluate("location.pathname === '/baku/bakugan-archive/' && new URLSearchParams(location.search).get('item') === 'toy-1297' && document.querySelector('dialog')?.open"), 'Fusion back returns to same physical variant');
+    passed('both Fusion faces and exact toy links round-trip without changing physical variant');
     for (const path of ['/baku/card/wiki-279791/','/baku/toy/toy-0043/']) {
         await call('Emulation.setDeviceMetricsOverride', {width:320,height:800,deviceScaleFactor:1,mobile:false});
         await navigate(path);
@@ -488,7 +500,7 @@ try {
     await navigate('/baku/bakugan-archive/?item=toy-0065', "Boolean(document.querySelector('dialog')?.open)");
     assert.match(await evaluate("document.querySelector('#toy-detail-heading').textContent"), /Armored Alliance/);
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Fist \+ Fist/);
-    assert.equal(await evaluate("document.querySelector('dialog a[href*=bakugan_card_archive]').getAttribute('href')"), '/baku/bakugan_card_archive/?q=wiki-291159');
+    assert.equal(await evaluate("document.querySelector('dialog a[href*=bakugan_card_archive]').getAttribute('href')"), '/baku/bakugan_card_archive/?q=wiki-291159&card=wiki-291159');
     passed('series filter and refresh distinguish season-specific variants and exact card links');
 
     await navigate('/baku/bakugan-archive/?series=Armored+Alliance&q=Batrix&edition=Ultra&view=variants'); await readyCatalog();

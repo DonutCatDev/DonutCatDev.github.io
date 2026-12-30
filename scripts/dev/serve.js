@@ -33,12 +33,17 @@ function resolveRequest(root, pathname) {
     return null;
 }
 
-export function createPreviewServer(root, { disableOnlineAccounts = false, publicShareFixtures = false } = {}) {
+export function createPreviewServer(root, { disableOnlineAccounts = false, publicShareFixtures = false, reviewFiles = null } = {}) {
     return createServer((request, response) => {
         let file;
         let url;
         try {
             url = new URL(request.url, 'http://localhost');
+            if (reviewFiles?.has(url.pathname)) {
+                response.writeHead(200, { 'Content-Type': contentTypes[extname(url.pathname)], 'Cache-Control': 'no-store' });
+                response.end(reviewFiles.get(url.pathname));
+                return;
+            }
             if (publicShareFixtures) {
                 const fixture = publicShareFixtureResponse(url.pathname, request.method, `http://127.0.0.1:${request.socket.localPort}`);
                 if (fixture) {
