@@ -317,6 +317,7 @@ try {
     await call('Emulation.setDeviceMetricsOverride', {width:320,height:800,deviceScaleFactor:1,mobile:false});
     assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
     await navigate('/baku/bakugan-archive/?item=toy-1710', "Boolean(document.querySelector('dialog')?.open)");
+    assert.equal(await evaluate("document.querySelector('dialog .toy-photo a').href"), 'https://bakugan.wiki/wiki/File:Pearl_Subterra_Monarus.jpg');
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Single printed G-PowerNot recorded/);
     await navigate('/baku/bakugan-archive/?item=toy-1714', "Boolean(document.querySelector('dialog')?.open)");
     assert.match(await evaluate("document.querySelector('dialog').textContent"), /Evil Twin.*680 G/);
